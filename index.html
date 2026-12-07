@@ -1,0 +1,2508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GoDrive — Fleet & Driver Hisab</title>
+<meta name="theme-color" content="#0f172a" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="GoDrive" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2310b981'/%3E%3Cpath d='M14 38l5-14c1-3 4-5 7-5h12c3 0 6 2 7 5l5 14' stroke='%23020617' stroke-width='4.5' stroke-linecap='round' fill='none'/%3E%3Crect x='10' y='34' width='44' height='13' rx='4.5' fill='%23020617'/%3E%3Ccircle cx='20' cy='40.5' r='3.2' fill='%2334d399'/%3E%3Ccircle cx='44' cy='40.5' r='3.2' fill='%2334d399'/%3E%3C/svg%3E" />
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+body {
+font-family: 'Inter', system-ui, -apple-system, sans-serif;
+background-color: #f1f5f9;
+color: #0f172a;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+-webkit-appearance: none;
+margin: 0;
+}
+input[type="number"] {
+-moz-appearance: textfield;
+}
+.tabular-nums {
+font-variant-numeric: tabular-nums;
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+<body class="min-h-screen pb-14">
+
+<!-- TOP NAVIGATION -->
+<header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+<div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center shadow-md ring-1 ring-white/20 shrink-0" aria-label="GoDrive Logo">
+<svg viewBox="0 0 36 36" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8 21.5L10.8 13.8C11.4 12.1 13 11 14.8 11H21.2C23 11 24.6 12.1 25.2 13.8L28 21.5" stroke="#020617" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="6" y="19.5" width="24" height="7" rx="2.5" fill="#020617"/>
+<circle cx="11.5" cy="23" r="1.8" fill="#34D399"/>
+<circle cx="24.5" cy="23" r="1.8" fill="#34D399"/>
+<path d="M15.5 23H20.5" stroke="#34D399" stroke-width="2" stroke-linecap="round"/>
+</svg>
+</div>
+<div>
+<h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight flex items-center gap-1.5">
+<span>Go<span class="text-emerald-400">Drive</span></span>
+<span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 border border-slate-700">Fleet</span>
+</h1>
+<p class="text-[11px] text-slate-400">Driver Folders • Mon–Sun Weekly • 50/50 • Company Ledger</p>
+</div>
+</div>
+
+<nav class="flex flex-wrap items-center gap-1.5">
+<button id="nav-drivers" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 text-slate-950 transition">
+Drivers
+</button>
+<button id="nav-vehicles" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
+Vehicles
+</button>
+<button id="nav-ledger" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
+Company Ledger
+</button>
+<button id="nav-backup" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
+Backup
+</button>
+</nav>
+</div>
+</header>
+
+<!-- TOAST -->
+<div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg border border-slate-700">
+Saved!
+</div>
+
+<!-- ADD / EDIT DRIVER MODAL -->
+<div id="driver-modal" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+<div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-5">
+<div class="flex items-center justify-between mb-4">
+<h3 id="driver-modal-title" class="text-base font-bold text-slate-900">Add New Driver Folder</h3>
+<button id="btn-close-driver-modal" type="button" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">×</button>
+</div>
+<div class="space-y-3">
+<div>
+<label for="drv-name" class="block text-xs font-semibold text-slate-600 mb-1">Driver Name *</label>
+<input id="drv-name" type="text" placeholder="e.g. Bilal Ahmed" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label for="drv-vehicle" class="block text-xs font-semibold text-slate-600 mb-1">Default Vehicle No.</label>
+<select id="drv-vehicle" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+</div>
+<div>
+<label for="drv-maint" class="block text-xs font-semibold text-slate-600 mb-1">Daily Maintenance (Rs.)</label>
+<input id="drv-maint" type="number" min="0" step="10" placeholder="Agreed Rs. / day" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
+</div>
+<div>
+<label for="drv-phone" class="block text-xs font-semibold text-slate-600 mb-1">Phone / Notes (Optional)</label>
+<input id="drv-phone" type="text" placeholder="0300-1234567" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
+</div>
+<div class="mt-5 flex items-center justify-end gap-2">
+<button id="btn-cancel-driver" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">
+Cancel
+</button>
+<button id="btn-save-driver" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950">
+Save Driver
+</button>
+</div>
+</div>
+</div>
+
+<!-- DELETE DRIVER CONFIRMATION MODAL -->
+<div id="delete-driver-modal" class="fixed inset-0 z-40 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+<div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-5">
+<div class="flex items-center justify-between mb-2">
+<h3 class="text-base font-bold text-rose-700">Delete Driver Folder?</h3>
+<button id="btn-close-delete-modal" type="button" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">×</button>
+</div>
+<p id="delete-driver-msg" class="text-xs text-slate-600 leading-relaxed mb-4">
+Kya aap is driver ka folder aur us ke saare daily shifts delete karna chahtay hain?
+</p>
+<div class="flex items-center justify-end gap-2">
+<button id="btn-cancel-delete-driver" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">
+Cancel
+</button>
+<button id="btn-confirm-delete-driver" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">
+Yes, Delete
+</button>
+</div>
+</div>
+</div>
+
+<main class="max-w-6xl mx-auto px-4 pt-5 space-y-5">
+
+<!-- ==================== VIEW 1: DRIVERS & FOLDERS ==================== -->
+<section id="view-drivers" class="space-y-5">
+
+<!-- Front-Page Oil Change Alert Banner -->
+<div id="front-oil-alert" class="hidden bg-rose-50 border-2 border-rose-400 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-xs" aria-label="Oil Change Sign">
+<svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+</svg>
+</div>
+<div>
+<div class="text-sm font-extrabold text-rose-900">OIL CHANGE DUE!</div>
+<div id="front-oil-alert-text" class="text-xs font-semibold text-rose-700 mt-0.5"></div>
+</div>
+</div>
+<button id="btn-go-oil-tracker" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">
+Open Oil Change Tab
+</button>
+</div>
+
+<!-- Driver Folders Strip -->
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+<div>
+<h2 class="text-sm font-bold text-slate-900">Driver Folders</h2>
+<p class="text-xs text-slate-500">Select a driver to open • Long-press (hold) any driver card to delete</p>
+</div>
+<button id="btn-open-add-driver" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-700 text-white transition">
++ Add Driver
+</button>
+</div>
+<div id="driver-folders-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+</div>
+
+<!-- Empty State when no drivers exist -->
+<div id="no-driver-empty" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center">
+<p class="text-sm font-semibold text-slate-700">Abhi koi driver folder mojood nahi hai.</p>
+<p class="text-xs text-slate-500 mt-1">Upar <strong>+ Add Driver</strong> button par click kar ke naya driver banayein.</p>
+</div>
+
+<!-- Active Driver Folder Workspace -->
+<div id="active-driver-workspace" class="space-y-4">
+<!-- Driver Folder Header + Sub-tabs -->
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold flex items-center justify-center text-base" id="active-drv-avatar">
+D
+</div>
+<div>
+<div class="flex flex-wrap items-center gap-2">
+<h2 id="active-drv-name" class="text-base font-bold text-slate-900">Driver</h2>
+<span id="active-drv-veh" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Veh #721</span>
+<span id="active-drv-maint-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800">Maint: Rs. 200/day</span>
+
+</div>
+<p id="active-drv-phone" class="text-xs text-slate-500"></p>
+</div>
+</div>
+
+<div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+<button id="subtab-daily" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition">
+Daily Entry
+</button>
+<button id="subtab-weekly" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+Weekly (Mon–Sun)
+</button>
+<button id="subtab-monthly" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+Monthly & Yearly
+</button>
+</div>
+</div>
+
+<!-- SUBTAB A: DAILY ENTRY -->
+<div id="panel-daily" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+<!-- Form -->
+<div class="lg:col-span-7 space-y-4">
+<div class="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
+<span class="text-xs font-semibold text-slate-500">Daily Shift Calculator</span>
+<div class="flex flex-wrap items-center gap-2">
+<button id="btn-load-sample" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+Load 6 Dec Sample
+</button>
+<button id="btn-clear-form" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 transition">
+Clear / New Day
+</button>
+</div>
+</div>
+
+<!-- 1. Shift & Vehicle -->
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+<div class="flex items-center justify-between mb-3.5">
+<h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">1. Shift & Vehicle</h3>
+<div class="inline-flex rounded-xl bg-slate-100 p-1">
+<button id="btn-shift-day" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs">Day Shift</button>
+<button id="btn-shift-night" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600">Night Shift</button>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div>
+<label for="input-date" class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+<input id="input-date" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
+<div>
+<label for="input-vehicle" class="block text-xs font-semibold text-slate-600 mb-1">Vehicle No.</label>
+<select id="input-vehicle" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+</div>
+<div>
+<label for="input-time-out" class="block text-xs font-semibold text-slate-600 mb-1">Time Outted</label>
+<input id="input-time-out" type="text" placeholder="10:00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
+<div>
+<label for="input-time-in" class="block text-xs font-semibold text-slate-600 mb-1">Time In</label>
+<input id="input-time-in" type="text" placeholder="12:00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
+</div>
+</div>
+
+<!-- 2. Meter Reading -->
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+<div class="flex items-center justify-between mb-3.5">
+<h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">2. Meter Reading & KM</h3>
+<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 tabular-nums">
+Total: <span id="badge-total-km">0</span> km
+</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+<div>
+<label for="input-meter-out" class="block text-xs font-semibold text-slate-600 mb-1">Meter Out</label>
+<input id="input-meter-out" type="number" min="0" step="1" placeholder="96031" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
+<div>
+<label for="input-meter-in" class="block text-xs font-semibold text-slate-600 mb-1">Meter Reading In</label>
+<input id="input-meter-in" type="number" min="0" step="1" placeholder="96348" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
+<div>
+<div class="flex items-center justify-between mb-1">
+<label for="input-ab-km" class="text-xs font-semibold text-slate-600">A.b km</label>
+<button id="btn-ab-sign" type="button" class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700">+ Add</button>
+</div>
+<input id="input-ab-km" type="number" min="0" step="1" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
+</div>
+<div id="meter-warning" class="hidden mt-3 text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+Meter Reading In is less than Meter Out.
+</div>
+<div id="daily-oil-status-bar" class="mt-3 rounded-xl px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 text-slate-700">
+<span id="daily-oil-readings" class="tabular-nums">Oil Start: - • End: -</span>
+<span id="daily-oil-remaining" class="font-bold tabular-nums text-emerald-700">Remaining: -</span>
+</div>
+</div>
+
+<!-- 3. Earnings -->
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+<div class="flex items-center justify-between mb-3.5">
+<h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">3. Earnings (Amdani)</h3>
+<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 tabular-nums">
+Gross: Rs. <span id="badge-total-earnings">0</span>
+</span>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+<div>
+<label for="input-yango" class="block text-xs font-semibold text-slate-600 mb-1">Yango</label>
+<input id="input-yango" type="number" min="0" step="1" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
+<div>
+<label for="input-bonus" class="block text-xs font-semibold text-slate-600 mb-1">Bonus</label>
+<input id="input-bonus" type="number" min="0" step="1" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
+<div>
+<label for="input-indrive" class="block text-xs font-semibold text-slate-600 mb-1">inDrive</label>
+<input id="input-indrive" type="number" min="0" step="1" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
+<div>
+<label for="input-private" class="block text-xs font-semibold text-slate-600 mb-1">Private</label>
+<input id="input-private" type="number" min="0" step="1" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
+</div>
+</div>
+
+<!-- 4. Petrol, Challan & Repair -->
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+<h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3.5">4. Petrol, Challan & Repair</h3>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+<div>
+<label for="input-petrol" class="block text-xs font-semibold text-slate-600 mb-1">Petrol (Rs.)</label>
+<input id="input-petrol" type="number" min="0" step="1" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
+<div>
+<label for="input-challan" class="block text-xs font-semibold text-rose-700 mb-1">Challan (100% Driver)</label>
+<input id="input-challan" type="number" min="0" step="1" placeholder="0" class="w-full rounded-xl border border-rose-300 bg-rose-50/40 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
+</div>
+<div>
+<label for="input-repair" class="block text-xs font-semibold text-amber-800 mb-1">Repair (50/50 Split)</label>
+<input id="input-repair" type="number" min="0" step="1" placeholder="0" class="w-full rounded-xl border border-amber-300 bg-amber-50/40 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+</div>
+</div>
+<div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div>
+<label for="input-maint-day" class="block text-xs font-semibold text-slate-600 mb-1">Maintenance This Day (Rs.)</label>
+<input id="input-maint-day" type="number" min="0" step="1" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
+<div>
+<label for="input-note" class="block text-xs font-semibold text-slate-600 mb-1">Repair / Challan Note</label>
+<input id="input-note" type="text" placeholder="e.g. Puncture / Signal challan" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
+</div>
+</div>
+</div>
+
+<!-- Right Column: Live Split Summary & Save -->
+<div class="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
+<div class="bg-slate-900 text-white rounded-2xl shadow-md p-5">
+<div class="flex items-center justify-between mb-3">
+<span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Day Summary (No Fixed 50%)</span>
+<span id="day-week-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">Week</span>
+</div>
+
+<div class="space-y-2 text-xs mb-3.5">
+<div class="flex justify-between text-slate-300">
+<span>Gross Earnings − Petrol</span>
+<span id="sum-net-income" class="font-bold text-white tabular-nums">Rs. 0</span>
+</div>
+<div class="flex items-center justify-between bg-slate-800/80 rounded-lg px-2.5 py-2 border border-slate-700">
+<label for="input-daily-pct" class="text-slate-300 font-semibold">Manual Driver % (Optional)</label>
+<div class="flex items-center gap-1">
+<input id="input-daily-pct" type="number" min="0" max="100" step="1" placeholder="0" class="w-16 rounded-md bg-slate-900 border border-slate-600 px-2 py-1 text-right text-xs font-bold text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+<span class="text-slate-400 font-bold">%</span>
+</div>
+</div>
+<div id="daily-pct-rows" class="hidden space-y-1.5 pt-1">
+<div class="flex justify-between text-slate-300">
+<span id="lbl-daily-comp-pct">Company Share</span>
+<span id="sum-comp-share" class="font-semibold text-emerald-300 tabular-nums">Rs. 0</span>
+</div>
+<div class="flex justify-between text-slate-300">
+<span id="lbl-daily-drv-pct">Driver Share</span>
+<span id="sum-drv-share" class="font-semibold text-sky-300 tabular-nums">Rs. 0</span>
+</div>
+</div>
+<div class="border-t border-slate-800 pt-2 flex justify-between text-amber-300">
+<span>Daily Maintenance</span>
+<span id="sum-drv-maint" class="font-semibold tabular-nums">Rs. 0</span>
+</div>
+<div class="flex justify-between text-rose-300">
+<span>Challan (Driver 100%)</span>
+<span id="sum-drv-challan" class="font-semibold tabular-nums">Rs. 0</span>
+</div>
+<div class="flex justify-between text-amber-300">
+<span>Repair (Driver 50%)</span>
+<span id="sum-drv-repair" class="font-semibold tabular-nums">Rs. 0</span>
+</div>
+</div>
+
+<div class="bg-slate-800 rounded-xl px-4 py-3 mb-4 border border-slate-700 flex items-center justify-between">
+<span id="lbl-daily-bottom" class="text-xs font-semibold text-slate-300">Day Net Income (Full)</span>
+<span id="sum-drv-payable" class="text-lg font-extrabold tabular-nums text-emerald-400">Rs. 0</span>
+</div>
+
+<div class="grid grid-cols-2 gap-2.5">
+<button id="btn-save-day" type="button" class="w-full py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+Save to Folder
+</button>
+<button id="btn-copy-day-receipt" type="button" class="w-full py-2.5 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-sm transition">
+Copy Receipt
+</button>
+</div>
+</div>
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+<h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">WhatsApp Day Receipt</h4>
+<pre id="day-receipt-preview" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-mono text-slate-800 whitespace-pre-wrap leading-relaxed"></pre>
+</div>
+</div>
+</div>
+
+<!-- SUBTAB B: WEEKLY HISAB (MON - SUN) -->
+<div id="panel-weekly" class="hidden space-y-4">
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+<div>
+<h3 class="text-sm font-bold text-slate-900">Weekly Hisab (Monday to Sunday)</h3>
+<p class="text-xs text-slate-500">Auto-calculated from all daily shifts in the selected week</p>
+</div>
+<div class="flex items-center gap-2">
+<button id="btn-prev-week" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">← Prev</button>
+<span id="weekly-range-label" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold tabular-nums">Mon – Sun</span>
+<button id="btn-next-week" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Next →</button>
+</div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+<!-- Left Column: Weekly Days Table + Commission Slab Table -->
+<div class="lg:col-span-7 space-y-4">
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 overflow-x-auto">
+<h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Daily Entries in This Week</h4>
+<table class="w-full text-left border-collapse text-xs">
+<thead>
+<tr class="border-b border-slate-200 text-slate-500">
+<th class="py-2 pr-2 font-semibold">Date</th>
+<th class="py-2 px-2 font-semibold text-right">KM</th>
+<th class="py-2 px-2 font-semibold text-right">Gross</th>
+<th class="py-2 px-2 font-semibold text-right">Petrol</th>
+<th class="py-2 px-2 font-semibold text-right">Maint</th>
+<th class="py-2 px-2 font-semibold text-right">Challan</th>
+<th class="py-2 px-2 font-semibold text-right">Repair</th>
+<th class="py-2 pl-2 font-semibold text-right">Action</th>
+</tr>
+</thead>
+<tbody id="weekly-days-tbody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+</table>
+</div>
+
+<!-- Commission Slab Table -->
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div>
+<h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Amount-Wise Driver % Table (Slabs)</h4>
+<p class="text-[11px] text-slate-500">Alag weekly net income par alag % — Slab mode tick karne par yeh table khud apply ho ga</p>
+</div>
+<button id="btn-add-slab" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-xs font-bold transition">
++ Add Row
+</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse text-xs">
+<thead>
+<tr class="border-b border-slate-200 text-slate-500">
+<th class="py-1.5 pr-2 font-semibold">Min Amount (Rs.)</th>
+<th class="py-1.5 px-2 font-semibold">Max Amount (Rs.)</th>
+<th class="py-1.5 px-2 font-semibold">Driver %</th>
+<th class="py-1.5 pl-2 font-semibold text-right">Action</th>
+</tr>
+</thead>
+<tbody id="slabs-tbody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- Weekly Settlement Card -->
+<div class="lg:col-span-5 bg-slate-900 text-white rounded-2xl shadow-md p-5 space-y-4">
+<div class="flex items-center justify-between">
+<span class="text-xs font-bold uppercase tracking-wider text-slate-400">Weekly Settlement</span>
+<span id="wk-days-count" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-200">0 Days</span>
+</div>
+
+<div class="space-y-2 text-xs">
+<div class="flex justify-between text-slate-300">
+<span>Total Gross Earnings</span>
+<span id="wk-gross" class="font-semibold text-white tabular-nums">Rs. 0</span>
+</div>
+<div class="flex justify-between text-slate-300">
+<span>− Total Petrol</span>
+<span id="wk-petrol" class="font-semibold text-amber-300 tabular-nums">Rs. 0</span>
+</div>
+<div class="flex justify-between border-t border-slate-800 pt-2 text-white font-bold text-sm">
+<span>Total Weekly Income (Full)</span>
+<span id="wk-net" class="tabular-nums">Rs. 0</span>
+</div>
+
+<!-- Tick Choice: Manual % vs Slab Table % -->
+<div class="bg-slate-800/80 rounded-xl p-3 border border-slate-700 space-y-2 my-2">
+<div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Driver % Method (Aik Tick Karein)</div>
+<label class="flex items-center justify-between gap-2 cursor-pointer p-1.5 rounded-lg hover:bg-slate-700/50">
+<span class="flex items-center gap-2 text-xs font-semibold text-slate-200">
+<input id="wk-mode-manual" type="radio" name="wk-pct-mode" value="manual" checked class="accent-emerald-400 w-4 h-4" />
+Manual % Lagayein
+</span>
+<span class="flex items-center gap-1">
+<input id="wk-manual-pct" type="number" min="0" max="100" step="1" value="50" class="w-16 rounded-md bg-slate-900 border border-slate-600 px-2 py-1 text-right text-xs font-bold text-white tabular-nums" />
+<span class="text-slate-400 font-bold">%</span>
+</span>
+</label>
+<label class="flex items-center justify-between gap-2 cursor-pointer p-1.5 rounded-lg hover:bg-slate-700/50">
+<span class="flex items-center gap-2 text-xs font-semibold text-slate-200">
+<input id="wk-mode-slab" type="radio" name="wk-pct-mode" value="slab" class="accent-emerald-400 w-4 h-4" />
+Slab Table % Use Karein
+</span>
+<span id="wk-slab-applied-badge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-900 text-emerald-300 tabular-nums">Auto</span>
+</label>
+</div>
+
+<div class="flex justify-between text-emerald-300">
+<span id="lbl-wk-comp-pct">Company Share (50%)</span>
+<span id="wk-comp-share" class="font-bold tabular-nums">Rs. 0</span>
+</div>
+<div class="flex justify-between text-sky-300">
+<span id="lbl-wk-drv-pct">Driver Share (50%)</span>
+<span id="wk-drv-share" class="font-bold tabular-nums">Rs. 0</span>
+</div>
+<div class="border-t border-slate-800 pt-2 flex justify-between text-amber-300">
+<span>− Maintenance Charges</span>
+<span id="wk-maint" class="font-semibold tabular-nums">Rs. 0</span>
+</div>
+<div class="flex justify-between text-rose-300">
+<span>− Weekly Challan (100%)</span>
+<span id="wk-challan" class="font-semibold tabular-nums">Rs. 0</span>
+</div>
+<div class="flex justify-between text-amber-300">
+<span>− Weekly Repair (50%)</span>
+<span id="wk-repair-50" class="font-semibold tabular-nums">Rs. 0</span>
+</div>
+</div>
+
+<div class="bg-slate-800 rounded-xl px-4 py-3 border border-slate-700 flex items-center justify-between">
+<span class="text-xs font-bold text-slate-200">Driver Net Payable</span>
+<span id="wk-payable" class="text-lg font-extrabold text-emerald-400 tabular-nums">Rs. 0</span>
+</div>
+
+<!-- Weekly Cash / JazzCash Payout -->
+<div class="bg-slate-800/70 rounded-xl p-3.5 space-y-2.5 border border-slate-700">
+<div class="text-xs font-bold text-slate-300">Payment Given to Driver</div>
+<div class="grid grid-cols-2 gap-2.5">
+<div>
+<label for="wk-pay-cash" class="block text-[11px] text-slate-400 mb-1">By Cash (Rs.)</label>
+<input id="wk-pay-cash" type="number" min="0" step="1" placeholder="0" class="w-full rounded-lg bg-slate-900 border border-slate-600 px-2.5 py-1.5 text-sm font-semibold text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
+<div>
+<label for="wk-pay-jazz" class="block text-[11px] text-slate-400 mb-1">By JazzCash (Rs.)</label>
+<input id="wk-pay-jazz" type="number" min="0" step="1" placeholder="0" class="w-full rounded-lg bg-slate-900 border border-slate-600 px-2.5 py-1.5 text-sm font-semibold text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
+</div>
+<div class="flex justify-between text-xs pt-1">
+<span class="text-slate-400">Total Paid: <strong id="wk-total-paid" class="text-sky-300 tabular-nums">Rs. 0</strong></span>
+<span class="text-slate-300">Balance: <strong id="wk-balance" class="text-emerald-400 tabular-nums">Rs. 0</strong></span>
+</div>
+<div class="grid grid-cols-2 gap-2 pt-1">
+<button id="btn-save-wk-pay" type="button" class="py-2 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+Save Weekly Payment
+</button>
+<button id="btn-copy-wk-receipt" type="button" class="py-2 px-3 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-semibold text-xs transition">
+Copy Weekly Slip
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SUBTAB C: MONTHLY & YEARLY HISAB -->
+<div id="panel-monthly" class="hidden space-y-4">
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+<div>
+<h3 class="text-sm font-bold text-slate-900">Monthly & Full-Year Driver Hisab</h3>
+<p class="text-xs text-slate-500">12-month breakdown of earnings, maintenance, challan, repair & payouts</p>
+</div>
+<div class="flex items-center gap-2">
+<label for="drv-year-select" class="text-xs font-semibold text-slate-600">Year:</label>
+<select id="drv-year-select" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+</div>
+</div>
+
+<div id="drv-yearly-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 overflow-x-auto">
+<table class="w-full text-left border-collapse text-xs">
+<thead>
+<tr class="border-b border-slate-200 text-slate-500">
+<th class="py-2 pr-3 font-semibold">Month</th>
+<th class="py-2 px-2 font-semibold text-right">Days</th>
+<th class="py-2 px-2 font-semibold text-right">Net Income</th>
+<th class="py-2 px-2 font-semibold text-right">Company 50%</th>
+<th class="py-2 px-2 font-semibold text-right">Driver 50%</th>
+<th class="py-2 px-2 font-semibold text-right">Maint</th>
+<th class="py-2 px-2 font-semibold text-right">Challan</th>
+<th class="py-2 px-2 font-semibold text-right">Repair 50%</th>
+<th class="py-2 px-2 font-semibold text-right">Driver Payable</th>
+<th class="py-2 pl-2 font-semibold text-right">Paid (Cash+JC)</th>
+</tr>
+</thead>
+<tbody id="drv-monthly-tbody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ==================== VIEW: VEHICLES (GARIYAN) ==================== -->
+<section id="view-vehicles" class="hidden space-y-5">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+<div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+<div>
+<h2 class="text-base font-bold text-slate-900">Add Vehicle (Gari)</h2>
+<p class="text-xs text-slate-500">Yahan sari gariyan add kar dein—hisab likhtey waqt driver ke liye yehi list option mein aye gi.</p>
+</div>
+<div>
+<label for="veh-number" class="block text-xs font-semibold text-slate-600 mb-1">Vehicle No. *</label>
+<input id="veh-number" type="text" placeholder="e.g. 721 or LEA-4521" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
+<div>
+<label for="veh-model" class="block text-xs font-semibold text-slate-600 mb-1">Car Name / Model (Optional)</label>
+<input id="veh-model" type="text" placeholder="e.g. Alto VXR / WagonR" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
+<div>
+<label for="veh-note" class="block text-xs font-semibold text-slate-600 mb-1">Note (Optional)</label>
+<input id="veh-note" type="text" placeholder="e.g. White / AC" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+</div>
+<button id="btn-add-vehicle" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-700 text-white font-bold text-sm transition">
++ Add Vehicle
+</button>
+</div>
+
+<div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+<div class="flex items-center justify-between mb-3">
+<h3 class="text-sm font-bold text-slate-900">Saved Fleet Vehicles</h3>
+<span id="vehicles-count-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">0 Cars</span>
+</div>
+<div id="vehicles-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+</div>
+</div>
+</section>
+
+<!-- ==================== VIEW 2: COMPANY LEDGER ==================== -->
+<section id="view-ledger" class="hidden space-y-5">
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+<div>
+<h2 class="text-base font-bold text-slate-900">Company Ledger & Oil Change</h2>
+<p class="text-xs text-slate-500">Company Profit, Expenses & Automatic 500 KM Oil Change Tracker</p>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<div class="inline-flex bg-slate-100 p-1 rounded-xl mr-2">
+<button id="subtab-ledger-exp" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition">
+Expenses & Profit
+</button>
+<button id="subtab-ledger-oil" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+Oil Change
+<span id="oil-due-count-badge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-rose-600 text-white font-bold">0</span>
+</button>
+</div>
+<select id="ledger-month-select" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold bg-white">
+<option value="all">Full Year</option>
+<option value="01">January</option>
+<option value="02">February</option>
+<option value="03">March</option>
+<option value="04">April</option>
+<option value="05">May</option>
+<option value="06">June</option>
+<option value="07">July</option>
+<option value="08">August</option>
+<option value="09">September</option>
+<option value="10">October</option>
+<option value="11">November</option>
+<option value="12">December</option>
+</select>
+<select id="ledger-year-select" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold bg-white"></select>
+</div>
+</div>
+
+<div id="panel-ledger-exp" class="space-y-5">
+<!-- Company KPIs -->
+<div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+<div class="text-[11px] font-semibold text-slate-500">Company 50% Share</div>
+<div id="ldg-comp-50" class="text-lg font-extrabold text-slate-900 tabular-nums mt-1">Rs. 0</div>
+</div>
+<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+<div class="text-[11px] font-semibold text-slate-500">Maintenance Collected</div>
+<div id="ldg-maint" class="text-lg font-extrabold text-sky-700 tabular-nums mt-1">Rs. 0</div>
+</div>
+<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+<div class="text-[11px] font-semibold text-slate-500">50% Repair Share</div>
+<div id="ldg-repair-50" class="text-lg font-extrabold text-amber-600 tabular-nums mt-1">Rs. 0</div>
+</div>
+<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+<div class="text-[11px] font-semibold text-slate-500">Other Expenses</div>
+<div id="ldg-other-exp" class="text-lg font-extrabold text-rose-600 tabular-nums mt-1">Rs. 0</div>
+</div>
+<div class="bg-slate-900 text-white rounded-2xl p-4 shadow-md col-span-2 lg:col-span-1">
+<div class="text-[11px] font-semibold text-slate-400">Net Company Bachat</div>
+<div id="ldg-net-profit" class="text-xl font-extrabold text-emerald-400 tabular-nums mt-1">Rs. 0</div>
+</div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+<!-- Add Company Expense Form -->
+<div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+<h3 class="text-sm font-bold text-slate-900">Add Company Expense</h3>
+<div>
+<label for="exp-date" class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+<input id="exp-date" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium" />
+</div>
+<div>
+<label for="exp-cat" class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+<select id="exp-cat" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium bg-white">
+<option value="Car Installment">Car Installment (Gari ki Qist)</option>
+<option value="Oil Change">Oil Change</option>
+<option value="Company Repair">Company Repair / Parts</option>
+<option value="Insurance / Token">Insurance / Token Tax</option>
+<option value="Other">Other Expense</option>
+</select>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label for="exp-veh" class="block text-xs font-semibold text-slate-600 mb-1">Vehicle No.</label>
+<select id="exp-veh" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium bg-white"></select>
+</div>
+<div>
+<label for="exp-amt" class="block text-xs font-semibold text-slate-600 mb-1">Amount (Rs.)</label>
+<input id="exp-amt" type="number" min="0" step="1" placeholder="0" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums" />
+</div>
+</div>
+<div>
+<label for="exp-note" class="block text-xs font-semibold text-slate-600 mb-1">Description / Note</label>
+<input id="exp-note" type="text" placeholder="e.g. December installment" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium" />
+</div>
+<button id="btn-add-expense" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-700 text-white font-bold text-sm transition">
++ Add to Ledger
+</button>
+</div>
+
+<!-- Expense Ledger Table -->
+<div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 overflow-x-auto">
+<h3 class="text-sm font-bold text-slate-900 mb-3">Company Expense Entries</h3>
+<table class="w-full text-left border-collapse text-xs">
+<thead>
+<tr class="border-b border-slate-200 text-slate-500">
+<th class="py-2 pr-2 font-semibold">Date</th>
+<th class="py-2 px-2 font-semibold">Category</th>
+<th class="py-2 px-2 font-semibold">Veh</th>
+<th class="py-2 px-2 font-semibold">Note</th>
+<th class="py-2 px-2 font-semibold text-right">Amount</th>
+<th class="py-2 pl-2 font-semibold text-right">Action</th>
+</tr>
+</thead>
+<tbody id="ledger-tbody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- OIL CHANGE TRACKER SUBTAB -->
+<div id="panel-ledger-oil" class="hidden space-y-5">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+<div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+<div>
+<h3 class="text-sm font-bold text-slate-900">Set Oil Change KM Limit</h3>
+<p class="text-xs text-slate-500">Har gari ke KM drivers ke daily data se khud jama hotey hain. 500 KM poorey hotey hi front page par alert aa jaye ga.</p>
+</div>
+<div>
+<label for="oil-veh-select" class="block text-xs font-semibold text-slate-600 mb-1">Vehicle No.</label>
+<select id="oil-veh-select" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold bg-white"></select>
+</div>
+<div>
+<label for="oil-start-reading" class="block text-xs font-semibold text-slate-600 mb-1">Start Meter Reading (Oil Change Time)</label>
+<input id="oil-start-reading" type="number" min="0" step="1" placeholder="e.g. 96031" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums" />
+</div>
+<div>
+<label for="oil-interval-km" class="block text-xs font-semibold text-slate-600 mb-1">Oil Change KM Limit</label>
+<input id="oil-interval-km" type="number" min="50" step="50" value="500" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums" />
+</div>
+<button id="btn-save-oil-limit" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-700 text-white font-bold text-xs transition">
+Save Oil Change Limit
+</button>
+</div>
+
+<div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+<h3 class="text-sm font-bold text-slate-900 mb-3">Vehicles Oil Change Status (Auto KM from Drivers)</h3>
+<div id="oil-vehicles-list" class="space-y-3"></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ==================== VIEW 3: BACKUP & DATA ==================== -->
+<section id="view-backup" class="hidden max-w-2xl mx-auto space-y-4">
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+<div>
+<h2 class="text-base font-bold text-slate-900">Backup & Google Drive Safety</h2>
+<p class="text-xs text-slate-500 mt-1">Apna sara data (Drivers, Daily Shifts, Weekly Payments, aur Company Ledger) phone aur Google Drive par mehfooz karein.</p>
+</div>
+<div class="flex flex-wrap gap-2.5">
+<button id="btn-share-backup" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition">
+Save / Share Backup to Drive
+</button>
+<button id="btn-export-json" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+Download Backup (.json)
+</button>
+<label class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-700 text-white font-bold text-xs transition cursor-pointer">
+Restore Backup (.json)
+<input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+</label>
+<button id="btn-reset-all" type="button" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs transition">
+Reset to Sample Data
+</button>
+</div>
+</div>
+
+<div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-2.5">
+<h3 class="text-sm font-bold text-slate-900">Phone Home Screen Shortcut (App Jaisa Banayein)</h3>
+<ol class="list-decimal list-inside text-xs text-slate-600 space-y-1.5 leading-relaxed">
+<li>Is file ko phone ke <strong>Chrome</strong> browser mein kholein.</li>
+<li>Upar right side par <strong>3 dots (⋮)</strong> par tap karein.</li>
+<li><strong>Add to Home screen</strong> select karein—GoDrive icon ke sath aap ke phone par app shortcut ban jaye ga.</li>
+</ol>
+</div>
+</section>
+</main>
+
+<script>
+(function () {
+// =========================================================================
+// 1. CONFIG & STORAGE KEYS (Easy to edit later)
+// =========================================================================
+const STORAGE_KEY = 'fleet_hisab_system_v2';
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+// =========================================================================
+// 2. APPLICATION STATE
+// =========================================================================
+const DEFAULT_SLABS = [
+{ id: 'sl_1', min: 0, max: 25000, pct: 40 },
+{ id: 'sl_2', min: 25001, max: 40000, pct: 45 },
+{ id: 'sl_3', min: 40001, max: 60000, pct: 50 },
+{ id: 'sl_4', min: 60001, max: 999999, pct: 55 }
+];
+
+let db = {
+drivers: [],
+vehicles: [],
+shifts: [],
+commissionSlabs: [],
+weeklyPayments: {}, // key: \`${driverId}_${weekStartISO}\` -> { cash, jazz, mode, manualPct }
+oilChanges: {}, // key: vehicleNumber -> { intervalKm, baselineKm, lastDate }
+oilChanges: { '721': { intervalKm: 500, startReading: 96031, lastDate: '2026-12-06' } },
+companyExpenses: []
+};
+
+const ui = {
+mainTab: 'drivers', // 'drivers' | 'ledger' | 'backup'
+driverSubTab: 'daily', // 'daily' | 'weekly' | 'monthly'
+ledgerSubTab: 'exp', // 'exp' | 'oil'
+activeDriverId: null,
+editingShiftId: null,
+shiftType: 'day shift',
+abSign: 1,
+selectedWeekStart: getMondayISO('2026-12-06'),
+selectedYear: '2026',
+ledgerMonth: 'all',
+ledgerYear: '2026'
+};
+
+// =========================================================================
+// 3. DATE & MATH HELPERS
+// =========================================================================
+function num(v) {
+const n = parseFloat(v);
+return Number.isFinite(n) ? n : 0;
+}
+
+function fmt(n) {
+return Math.round(n).toLocaleString('en-PK');
+}
+
+function parseISODate(iso) {
+const [y, m, d] = (iso || '2026-12-06').split('-').map(Number);
+return new Date(y, (m || 1) - 1, d || 1);
+}
+
+function toISODate(dt) {
+const y = dt.getFullYear();
+const m = String(dt.getMonth() + 1).padStart(2, '0');
+const d = String(dt.getDate()).padStart(2, '0');
+return \`${y}-${m}-${d}\`;
+}
+
+function getMondayISO(iso) {
+const dt = parseISODate(iso);
+const day = dt.getDay(); // 0=Sun, 1=Mon
+const diff = day === 0 ? -6 : 1 - day;
+dt.setDate(dt.getDate() + diff);
+return toISODate(dt);
+}
+
+function addDaysISO(iso, days) {
+const dt = parseISODate(iso);
+dt.setDate(dt.getDate() + days);
+return toISODate(dt);
+}
+
+function formatShortDate(iso) {
+if (!iso) return '-';
+const dt = parseISODate(iso);
+return \`${dt.getDate()} ${MONTHS[dt.getMonth()].slice(0, 3)}\`;
+}
+
+function formatLongDate(iso) {
+if (!iso) return '-';
+const dt = parseISODate(iso);
+return \`${dt.getDate()}. ${MONTHS[dt.getMonth()]}\`;
+}
+
+let toastTimer = null;
+function showToast(msg) {
+const el = document.getElementById('toast');
+el.textContent = msg;
+el.classList.remove('hidden');
+if (toastTimer) clearTimeout(toastTimer);
+toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+}
+
+function copyText(text) {
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!')).catch(() => fallbackCopy(text));
+} else {
+fallbackCopy(text);
+}
+}
+
+function fallbackCopy(text) {
+const ta = document.createElement('textarea');
+ta.value = text;
+ta.style.position = 'fixed';
+ta.style.opacity = '0';
+document.body.appendChild(ta);
+ta.select();
+try {
+document.execCommand('copy');
+showToast('Copied!');
+} catch (e) {
+showToast('Copy failed');
+}
+document.body.removeChild(ta);
+}
+
+// =========================================================================
+// 4. SEED DATA & STORAGE
+// =========================================================================
+function createSeedData() {
+const drvId = 'drv_1';
+return {
+drivers: [
+{ id: drvId, name: 'Bilal (Veh 721)', vehicle: '721', maintRate: 200, phone: '0300-0000000' }
+],
+vehicles: [
+{ id: 'veh_1', number: '721', model: 'Car #721', note: '' }
+],
+shifts: [
+{
+id: 'sh_sample_1',
+driverId: drvId,
+date: '2026-12-06',
+vehicle: '721',
+shiftType: 'day shift',
+timeOut: '10:00',
+timeIn: '12:00',
+meterOut: 96031,
+meterIn: 96348,
+abKm: 0,
+abSign: 1,
+totalKm: 317,
+yango: 0,
+bonus: 0,
+indrive: 11596,
+privateAmt: 0,
+grossEarnings: 11596,
+petrol: 4400,
+netIncome: 7196,
+challan: 0,
+repair: 0,
+maint: 200,
+note: ''
+}
+],
+commissionSlabs: JSON.parse(JSON.stringify(DEFAULT_SLABS)),
+weeklyPayments: {},
+companyExpenses: []
+};
+}
+
+function saveDB() {
+try {
+localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+} catch (e) {
+// Ignore storage restrictions
+}
+}
+
+function loadDB() {
+try {
+const raw = localStorage.getItem(STORAGE_KEY);
+if (raw) {
+const parsed = JSON.parse(raw);
+if (parsed && Array.isArray(parsed.drivers) && parsed.drivers.length > 0) {
+db = parsed;
+if (!db.weeklyPayments) db.weeklyPayments = {};
+if (!db.companyExpenses) db.companyExpenses = [];
+if (!db.oilChanges) db.oilChanges = {};
+if (!Array.isArray(db.commissionSlabs) || db.commissionSlabs.length === 0) {
+db.commissionSlabs = JSON.parse(JSON.stringify(DEFAULT_SLABS));
+}
+if (!Array.isArray(db.vehicles)) {
+const seen = new Set();
+db.vehicles = [];
+db.drivers.forEach((d) => {
+if (d.vehicle && !seen.has(d.vehicle)) {
+seen.add(d.vehicle);
+db.vehicles.push({ id: 'veh_' + Date.now() + '_' + db.vehicles.length, number: d.vehicle, model: '', note: '' });
+}
+});
+if (db.vehicles.length === 0) db.vehicles.push({ id: 'veh_1', number: '721', model: 'Car #721', note: '' });
+}
+return;
+}
+}
+} catch (e) {
+// Fallback to seed
+}
+db = createSeedData();
+saveDB();
+}
+
+// =========================================================================
+// 5. CORE BUSINESS CALCULATIONS (50/50, Maint, Challan, Repair 50/50)
+// =========================================================================
+function getSlabPctForAmount(amount) {
+const slabs = db.commissionSlabs || [];
+const match = slabs.find((sl) => amount >= num(sl.min) && amount <= num(sl.max));
+if (match) return { pct: num(match.pct), slabId: match.id };
+if (slabs.length > 0 && amount > num(slabs[slabs.length - 1].max)) {
+const last = slabs[slabs.length - 1];
+return { pct: num(last.pct), slabId: last.id };
+}
+return { pct: 50, slabId: null };
+}
+
+function getWeekDriverPct(driverId, weekStartISO, netWeeklyIncome) {
+const key = \`${driverId}_${weekStartISO}\`;
+const saved = db.weeklyPayments[key] || {};
+const mode = saved.mode === 'slab' ? 'slab' : 'manual';
+if (mode === 'slab') {
+const res = getSlabPctForAmount(netWeeklyIncome);
+return { mode, pct: res.pct, slabId: res.slabId };
+}
+const manualPct = saved.manualPct !== undefined ? num(saved.manualPct) : 50;
+return { mode, pct: manualPct, slabId: null };
+}
+
+function calculateShiftSplit(s, pctOverride) {
+const net = num(s.grossEarnings) - num(s.petrol);
+const pct = pctOverride !== undefined ? num(pctOverride) : 0;
+const drvShare = net * (pct / 100);
+const compShare = net - drvShare;
+const maint = num(s.maint);
+const challan = num(s.challan);
+const repairTotal = num(s.repair);
+const repair50 = repairTotal * 0.5;
+const drvPayable = drvShare - maint - challan - repair50;
+return { net, pct, compShare, drvShare, maint, challan, repairTotal, repair50, drvPayable };
+}
+
+function getActiveDriver() {
+return db.drivers.find((d) => d.id === ui.activeDriverId) || db.drivers[0] || null;
+}
+
+// =========================================================================
+// 6. DOM ELEMENTS
+// =========================================================================
+const els = {
+navDrivers: document.getElementById('nav-drivers'),
+navVehicles: document.getElementById('nav-vehicles'),
+navLedger: document.getElementById('nav-ledger'),
+navBackup: document.getElementById('nav-backup'),
+viewDrivers: document.getElementById('view-drivers'),
+viewVehicles: document.getElementById('view-vehicles'),
+viewLedger: document.getElementById('view-ledger'),
+viewBackup: document.getElementById('view-backup'),
+
+driverModal: document.getElementById('driver-modal'),
+drvName: document.getElementById('drv-name'),
+drvVehicle: document.getElementById('drv-vehicle'),
+drvMaint: document.getElementById('drv-maint'),
+drvPhone: document.getElementById('drv-phone'),
+
+driverFoldersGrid: document.getElementById('driver-folders-grid'),
+activeDrvAvatar: document.getElementById('active-drv-avatar'),
+activeDrvName: document.getElementById('active-drv-name'),
+activeDrvVeh: document.getElementById('active-drv-veh'),
+activeDrvMaintBadge: document.getElementById('active-drv-maint-badge'),
+activeDrvPhone: document.getElementById('active-drv-phone'),
+
+subtabDaily: document.getElementById('subtab-daily'),
+subtabWeekly: document.getElementById('subtab-weekly'),
+subtabMonthly: document.getElementById('subtab-monthly'),
+panelDaily: document.getElementById('panel-daily'),
+panelWeekly: document.getElementById('panel-weekly'),
+panelMonthly: document.getElementById('panel-monthly'),
+
+// Daily Form
+date: document.getElementById('input-date'),
+vehicle: document.getElementById('input-vehicle'),
+timeOut: document.getElementById('input-time-out'),
+timeIn: document.getElementById('input-time-in'),
+meterOut: document.getElementById('input-meter-out'),
+meterIn: document.getElementById('input-meter-in'),
+abKm: document.getElementById('input-ab-km'),
+btnAbSign: document.getElementById('btn-ab-sign'),
+meterWarning: document.getElementById('meter-warning'),
+badgeTotalKm: document.getElementById('badge-total-km'),
+badgeTotalEarnings: document.getElementById('badge-total-earnings'),
+yango: document.getElementById('input-yango'),
+bonus: document.getElementById('input-bonus'),
+indrive: document.getElementById('input-indrive'),
+privateAmt: document.getElementById('input-private'),
+petrol: document.getElementById('input-petrol'),
+challan: document.getElementById('input-challan'),
+repair: document.getElementById('input-repair'),
+maintDay: document.getElementById('input-maint-day'),
+note: document.getElementById('input-note'),
+btnShiftDay: document.getElementById('btn-shift-day'),
+btnShiftNight: document.getElementById('btn-shift-night'),
+
+dailyPct: document.getElementById('input-daily-pct'),
+dailyPctRows: document.getElementById('daily-pct-rows'),
+lblDailyCompPct: document.getElementById('lbl-daily-comp-pct'),
+lblDailyDrvPct: document.getElementById('lbl-daily-drv-pct'),
+lblDailyBottom: document.getElementById('lbl-daily-bottom'),
+dayWeekBadge: document.getElementById('day-week-badge'),
+sumNetIncome: document.getElementById('sum-net-income'),
+sumCompShare: document.getElementById('sum-comp-share'),
+sumDrvShare: document.getElementById('sum-drv-share'),
+sumDrvMaint: document.getElementById('sum-drv-maint'),
+sumDrvChallan: document.getElementById('sum-drv-challan'),
+sumDrvRepair: document.getElementById('sum-drv-repair'),
+sumDrvPayable: document.getElementById('sum-drv-payable'),
+dayReceiptPreview: document.getElementById('day-receipt-preview'),
+
+// Weekly
+weeklyRangeLabel: document.getElementById('weekly-range-label'),
+weeklyDaysTbody: document.getElementById('weekly-days-tbody'),
+slabsTbody: document.getElementById('slabs-tbody'),
+wkDaysCount: document.getElementById('wk-days-count'),
+wkGross: document.getElementById('wk-gross'),
+wkPetrol: document.getElementById('wk-petrol'),
+wkNet: document.getElementById('wk-net'),
+wkModeManual: document.getElementById('wk-mode-manual'),
+wkModeSlab: document.getElementById('wk-mode-slab'),
+wkManualPct: document.getElementById('wk-manual-pct'),
+wkSlabAppliedBadge: document.getElementById('wk-slab-applied-badge'),
+lblWkCompPct: document.getElementById('lbl-wk-comp-pct'),
+lblWkDrvPct: document.getElementById('lbl-wk-drv-pct'),
+wkCompShare: document.getElementById('wk-comp-share'),
+wkDrvShare: document.getElementById('wk-drv-share'),
+wkMaint: document.getElementById('wk-maint'),
+wkChallan: document.getElementById('wk-challan'),
+wkRepair50: document.getElementById('wk-repair-50'),
+wkPayable: document.getElementById('wk-payable'),
+wkPayCash: document.getElementById('wk-pay-cash'),
+wkPayJazz: document.getElementById('wk-pay-jazz'),
+wkTotalPaid: document.getElementById('wk-total-paid'),
+wkBalance: document.getElementById('wk-balance'),
+
+// Monthly/Yearly
+drvYearSelect: document.getElementById('drv-year-select'),
+drvYearlyKpis: document.getElementById('drv-yearly-kpis'),
+drvMonthlyTbody: document.getElementById('drv-monthly-tbody'),
+
+// Ledger
+ledgerMonthSelect: document.getElementById('ledger-month-select'),
+ledgerYearSelect: document.getElementById('ledger-year-select'),
+ldgComp50: document.getElementById('ldg-comp-50'),
+ldgMaint: document.getElementById('ldg-maint'),
+ldgRepair50: document.getElementById('ldg-repair-50'),
+ldgOtherExp: document.getElementById('ldg-other-exp'),
+ldgNetProfit: document.getElementById('ldg-net-profit'),
+expDate: document.getElementById('exp-date'),
+expCat: document.getElementById('exp-cat'),
+expVeh: document.getElementById('exp-veh'),
+expAmt: document.getElementById('exp-amt'),
+expNote: document.getElementById('exp-note'),
+ledgerTbody: document.getElementById('ledger-tbody')
+};
+
+// =========================================================================
+// 7. RENDERING FUNCTIONS
+// =========================================================================
+function populateVehicleDropdowns() {
+const list = db.vehicles || [];
+const currDaily = els.vehicle.value;
+const currDrv = els.drvVehicle.value;
+const currExp = els.expVeh.value;
+
+if (list.length === 0) {
+els.vehicle.innerHTML = '<option value="">No vehicles added</option>';
+els.drvVehicle.innerHTML = '<option value="">None</option>';
+} else {
+const opts = list.map((v) => {
+const label = v.model ? \`${v.number} — ${v.model}\` : v.number;
+return \`<option value="${v.number}">${label}</option>\`;
+}).join('');
+els.vehicle.innerHTML = opts;
+els.drvVehicle.innerHTML = opts;
+}
+els.expVeh.innerHTML = '<option value="">All / General</option>' + list.map((v) => {
+const label = v.model ? \`${v.number} — ${v.model}\` : v.number;
+return \`<option value="${v.number}">${label}</option>\`;
+}).join('');
+
+if (currDaily && list.some((v) => v.number === currDaily)) els.vehicle.value = currDaily;
+if (currDrv && list.some((v) => v.number === currDrv)) els.drvVehicle.value = currDrv;
+if (currExp && list.some((v) => v.number === currExp)) els.expVeh.value = currExp;
+}
+
+function renderVehicles() {
+const list = db.vehicles || [];
+document.getElementById('vehicles-count-badge').textContent = \`${list.length} Car${list.length === 1 ? '' : 's'}\`;
+const container = document.getElementById('vehicles-list');
+if (list.length === 0) {
+container.innerHTML = '<div class="col-span-full text-center py-6 text-xs text-slate-400">Abhi koi gari add nahi ki gayi. Left side se gari add karein.</div>';
+return;
+}
+container.innerHTML = list.map((v) => {
+const vShifts = db.shifts.filter((sh) => sh.vehicle === v.number);
+const vKm = vShifts.reduce((acc, sh) => acc + num(sh.totalKm), 0);
+return \`
+<div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50 flex items-center justify-between gap-2">
+<div>
+<div class="flex items-center gap-2">
+<span class="font-extrabold text-sm text-slate-900">#${v.number}</span>
+${v.model ? \`<span class="text-xs font-medium text-slate-600">${v.model}</span>\` : ''}
+</div>
+<div class="text-[11px] text-slate-500 mt-1 tabular-nums">
+${vShifts.length} shifts • ${fmt(vKm)} km${v.note ? ' • ' + v.note : ''}
+</div>
+</div>
+<button type="button" data-del-veh="${v.id}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 transition">
+Delete
+</button>
+</div>
+\`;
+}).join('');
+}
+
+function getVehicleOilStatus(vehNumber, liveMeterIn) {
+const rec = (db.oilChanges && db.oilChanges[vehNumber]) || { intervalKm: 500, startReading: 0, lastDate: '' };
+const vehShifts = db.shifts.filter((sh) => sh.vehicle === vehNumber);
+let maxSavedMeterIn = 0;
+let minSavedMeterOut = 0;
+vehShifts.forEach((sh) => {
+if (num(sh.meterIn) > maxSavedMeterIn) maxSavedMeterIn = num(sh.meterIn);
+if (num(sh.meterOut) > 0 && (minSavedMeterOut === 0 || num(sh.meterOut) < minSavedMeterOut)) {
+minSavedMeterOut = num(sh.meterOut);
+}
+});
+
+const startReading = rec.startReading !== undefined && num(rec.startReading) > 0
+? num(rec.startReading)
+: minSavedMeterOut;
+
+const endReading = Math.max(maxSavedMeterIn, num(liveMeterIn), startReading);
+const kmDriven = startReading > 0 ? Math.max(0, endReading - startReading) : 0;
+const intervalKm = num(rec.intervalKm) || 500;
+const remainingKm = intervalKm - kmDriven;
+const targetReading = startReading > 0 ? startReading + intervalKm : intervalKm;
+const isDue = kmDriven >= intervalKm;
+return {
+vehNumber,
+startReading,
+endReading,
+targetReading,
+kmDriven,
+intervalKm,
+remainingKm,
+isDue,
+lastDate: rec.lastDate || '-'
+};
+}
+
+function renderFrontOilAlert() {
+const list = db.vehicles || [];
+const dueList = list.map((v) => getVehicleOilStatus(v.number)).filter((st) => st.isDue);
+const alertEl = document.getElementById('front-oil-alert');
+const textEl = document.getElementById('front-oil-alert-text');
+const badgeEl = document.getElementById('oil-due-count-badge');
+
+if (dueList.length > 0) {
+alertEl.classList.remove('hidden');
+textEl.textContent = dueList
+.map((st) => \`Vehicle #${st.vehNumber}: Start ${fmt(st.startReading)} → End ${fmt(st.endReading)} (${fmt(st.kmDriven)} / ${fmt(st.intervalKm)} km)\`)
+.join(' • ');
+badgeEl.textContent = String(dueList.length);
+badgeEl.classList.remove('hidden');
+} else {
+alertEl.classList.add('hidden');
+badgeEl.classList.add('hidden');
+}
+}
+
+function renderLedgerSubTabs() {
+const isExp = ui.ledgerSubTab === 'exp';
+document.getElementById('panel-ledger-exp').classList.toggle('hidden', !isExp);
+document.getElementById('panel-ledger-oil').classList.toggle('hidden', isExp);
+document.getElementById('subtab-ledger-exp').className = isExp
+? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition'
+: 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+document.getElementById('subtab-ledger-oil').className = !isExp
+? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition flex items-center gap-1.5'
+: 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5';
+}
+
+function renderOilTracker() {
+const list = db.vehicles || [];
+const sel = document.getElementById('oil-veh-select');
+const prevVal = sel.value;
+sel.innerHTML = list.map((v) => \`<option value="${v.number}">${v.number}${v.model ? ' — ' + v.model : ''}</option>\`).join('');
+if (prevVal && list.some((v) => v.number === prevVal)) sel.value = prevVal;
+
+const container = document.getElementById('oil-vehicles-list');
+if (list.length === 0) {
+container.innerHTML = '<div class="text-xs text-slate-400 py-6 text-center">No vehicles added yet.</div>';
+return;
+}
+container.innerHTML = list.map((v) => {
+const st = getVehicleOilStatus(v.number);
+const pct = Math.min(100, Math.round((st.kmDriven / st.intervalKm) * 100));
+const remText = st.remainingKm > 0
+? \`${fmt(st.remainingKm)} km remaining\`
+: \`DUE! (${fmt(Math.abs(st.remainingKm))} km over)\`;
+return \`
+<div class="rounded-xl p-4 border ${st.isDue ? 'bg-rose-50 border-rose-300' : 'bg-slate-50 border-slate-200'} space-y-2.5">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div>
+<div class="flex items-center gap-2">
+<span class="font-extrabold text-sm text-slate-900">Vehicle #${v.number}</span>
+<span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${st.isDue ? 'bg-rose-600 text-white' : 'bg-emerald-100 text-emerald-800'}">
+${st.isDue ? 'OIL CHANGE DUE!' : remText}
+</span>
+</div>
+<div class="text-[11px] text-slate-600 mt-1 tabular-nums">
+Start Reading: <strong>${fmt(st.startReading)}</strong> • End Reading: <strong>${fmt(st.endReading)}</strong> • Due At: <strong>${fmt(st.targetReading)}</strong>
+</div>
+<div class="text-[11px] text-slate-500 mt-0.5 tabular-nums">
+Driven: <strong class="text-slate-800">${fmt(st.kmDriven)} km</strong> / ${fmt(st.intervalKm)} km • Last Change: ${st.lastDate}
+</div>
+</div>
+<button type="button" data-reset-oil="${v.number}" class="px-3 py-1.5 rounded-lg text-xs font-bold ${st.isDue ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-slate-900 hover:bg-slate-700 text-white'} transition">
+Oil Changed Now (Reset)
+</button>
+</div>
+<div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+<div class="h-full ${st.isDue ? 'bg-rose-600' : 'bg-emerald-500'}" style="width: ${pct}%"></div>
+</div>
+</div>
+\`;
+}).join('');
+renderFrontOilAlert();
+}
+
+function renderMainTabs() {
+const tabs = [
+{ id: 'drivers', btn: els.navDrivers, view: els.viewDrivers },
+{ id: 'vehicles', btn: els.navVehicles, view: els.viewVehicles },
+{ id: 'ledger', btn: els.navLedger, view: els.viewLedger },
+{ id: 'backup', btn: els.navBackup, view: els.viewBackup }
+];
+tabs.forEach((t) => {
+const active = ui.mainTab === t.id;
+t.view.classList.toggle('hidden', !active);
+t.btn.className = active
+? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 text-slate-950 transition'
+: 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 transition';
+});
+}
+
+function renderDriverFolders() {
+const workspaceEl = document.getElementById('active-driver-workspace');
+const emptyEl = document.getElementById('no-driver-empty');
+if (db.drivers.length === 0) {
+ui.activeDriverId = null;
+els.driverFoldersGrid.innerHTML = '<div class="col-span-full text-xs text-slate-400 py-2">No driver folders yet.</div>';
+workspaceEl.classList.add('hidden');
+emptyEl.classList.remove('hidden');
+return;
+}
+workspaceEl.classList.remove('hidden');
+emptyEl.classList.add('hidden');
+const active = getActiveDriver();
+if (!active) return;
+ui.activeDriverId = active.id;
+
+els.driverFoldersGrid.innerHTML = db.drivers.map((d) => {
+const isSelected = d.id === active.id;
+const drvShifts = db.shifts.filter((s) => s.driverId === d.id);
+const totalNet = drvShifts.reduce((acc, s) => acc + (num(s.grossEarnings) - num(s.petrol)), 0);
+return \`
+<div data-driver-id="${d.id}" class="select-none cursor-pointer rounded-xl p-3 border transition ${isSelected ? 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-500/30' : 'bg-slate-50 border-slate-200 hover:bg-slate-100'}">
+<div class="flex items-center justify-between gap-2">
+<div class="font-bold text-sm text-slate-900 truncate">${d.name}</div>
+<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">#${d.vehicle || '-'}</span>
+</div>
+<div class="text-[11px] text-slate-500 mt-1.5 tabular-nums">
+${drvShifts.length} shifts • Net: Rs. ${fmt(totalNet)}
+</div>
+</div>
+\`;
+}).join('');
+
+els.activeDrvAvatar.textContent = (active.name || 'D').charAt(0).toUpperCase();
+els.activeDrvName.textContent = active.name;
+els.activeDrvVeh.textContent = \`Veh #${active.vehicle || '-'}\`;
+els.activeDrvMaintBadge.textContent = \`Maint: Rs. ${fmt(active.maintRate)}/day\`;
+els.activeDrvPhone.textContent = active.phone || 'Driver Folder Active';
+}
+
+function renderSubTabs() {
+const subtabs = [
+{ id: 'daily', btn: els.subtabDaily, panel: els.panelDaily },
+{ id: 'weekly', btn: els.subtabWeekly, panel: els.panelWeekly },
+{ id: 'monthly', btn: els.subtabMonthly, panel: els.panelMonthly }
+];
+subtabs.forEach((s) => {
+const active = ui.driverSubTab === s.id;
+s.panel.classList.toggle('hidden', !active);
+s.btn.className = active
+? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition'
+: 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+});
+}
+
+function readDailyForm() {
+const mOut = num(els.meterOut.value);
+const mIn = num(els.meterIn.value);
+const hasBoth = els.meterOut.value !== '' && els.meterIn.value !== '';
+const meterInvalid = hasBoth && mIn < mOut;
+const meterKm = hasBoth && !meterInvalid ? (mIn - mOut) : 0;
+const abKm = num(els.abKm.value);
+const totalKm = Math.max(0, meterKm + ui.abSign * abKm);
+
+const yango = num(els.yango.value);
+const bonus = num(els.bonus.value);
+const indrive = num(els.indrive.value);
+const privateAmt = num(els.privateAmt.value);
+const grossEarnings = yango + bonus + indrive + privateAmt;
+
+const petrol = num(els.petrol.value);
+const challan = num(els.challan.value);
+const repair = num(els.repair.value);
+const maint = num(els.maintDay.value);
+
+return {
+date: els.date.value || '2026-12-06',
+vehicle: els.vehicle.value.trim(),
+shiftType: ui.shiftType,
+timeOut: els.timeOut.value.trim(),
+timeIn: els.timeIn.value.trim(),
+meterOut: mOut,
+meterIn: mIn,
+meterInvalid,
+meterKm,
+abKm,
+abSign: ui.abSign,
+totalKm,
+yango,
+bonus,
+indrive,
+privateAmt,
+grossEarnings,
+petrol,
+challan,
+repair,
+maint,
+note: els.note.value.trim()
+};
+}
+
+function recalculateDaily() {
+const d = readDailyForm();
+const manualPct = els.dailyPct.value !== '' ? num(els.dailyPct.value) : 0;
+const hasManualPct = els.dailyPct.value !== '' && manualPct > 0;
+const sp = calculateShiftSplit(d, manualPct);
+const drv = getActiveDriver();
+
+els.meterWarning.classList.toggle('hidden', !d.meterInvalid);
+const oilBar = document.getElementById('daily-oil-status-bar');
+const oilReadingsEl = document.getElementById('daily-oil-readings');
+const oilRemEl = document.getElementById('daily-oil-remaining');
+if (d.vehicle) {
+const st = getVehicleOilStatus(d.vehicle, d.meterIn);
+oilBar.classList.remove('hidden');
+oilReadingsEl.textContent = \`Oil Start: ${fmt(st.startReading)} • End: ${fmt(st.endReading)} (Limit ${fmt(st.intervalKm)} km)\`;
+if (st.isDue) {
+oilBar.className = 'mt-3 rounded-xl px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2 bg-rose-50 border border-rose-300 text-rose-800';
+oilRemEl.className = 'font-extrabold tabular-nums text-rose-700';
+oilRemEl.textContent = \`OIL CHANGE DUE! (${fmt(st.kmDriven)} / ${fmt(st.intervalKm)} km)\`;
+} else {
+oilBar.className = 'mt-3 rounded-xl px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 text-slate-700';
+oilRemEl.className = 'font-bold tabular-nums text-emerald-700';
+oilRemEl.textContent = \`Remaining: ${fmt(st.remainingKm)} km\`;
+}
+} else {
+oilBar.classList.add('hidden');
+}
+els.badgeTotalKm.textContent = fmt(d.totalKm);
+els.badgeTotalEarnings.textContent = fmt(d.grossEarnings);
+
+const wkStart = getMondayISO(d.date);
+const wkEnd = addDaysISO(wkStart, 6);
+els.dayWeekBadge.textContent = \`${formatShortDate(wkStart)} – ${formatShortDate(wkEnd)}\`;
+
+els.sumNetIncome.textContent = 'Rs. ' + fmt(sp.net);
+els.dailyPctRows.classList.toggle('hidden', !hasManualPct);
+if (hasManualPct) {
+els.lblDailyCompPct.textContent = \`Company Share (${fmt(100 - manualPct)}%)\`;
+els.lblDailyDrvPct.textContent = \`Driver Share (${fmt(manualPct)}%)\`;
+els.sumCompShare.textContent = 'Rs. ' + fmt(sp.compShare);
+els.sumDrvShare.textContent = 'Rs. ' + fmt(sp.drvShare);
+els.lblDailyBottom.textContent = \`Driver Net Payable (${fmt(manualPct)}%)\`;
+els.sumDrvPayable.textContent = 'Rs. ' + fmt(sp.drvPayable);
+} else {
+els.lblDailyBottom.textContent = 'Day Net Income (Full)';
+els.sumDrvPayable.textContent = 'Rs. ' + fmt(sp.net);
+}
+els.sumDrvMaint.textContent = 'Rs. ' + fmt(sp.maint);
+els.sumDrvChallan.textContent = 'Rs. ' + fmt(sp.challan);
+els.sumDrvRepair.textContent = 'Rs. ' + fmt(sp.repair50);
+
+const receiptLines = [
+\`Driver: ${drv ? drv.name : '-'}\`,
+\`Date: ${formatLongDate(d.date)}\`,
+\`Vehal no: ${d.vehicle || '-'}\`,
+\`Time outted: ${d.timeOut || '-'} (${d.shiftType})\`,
+\`Meter out: ${els.meterOut.value || '-'} | In: ${els.meterIn.value || '-'}\`,
+\`Total km: ${fmt(d.totalKm)}\`,
+\`Yango: ${fmt(d.yango)} | Bonus: ${fmt(d.bonus)}\`,
+\`Indrive: ${fmt(d.indrive)} | Private: ${fmt(d.privateAmt)}\`,
+\`Total: ${fmt(d.grossEarnings)}\`,
+\`Petrol: ${fmt(d.petrol)}\`,
+\`Net Income: ${fmt(sp.net)}\`,
+\`Maint: ${fmt(sp.maint)} | Challan: ${fmt(sp.challan)} | Repair: ${fmt(sp.repairTotal)}\`
+];
+if (hasManualPct) {
+receiptLines.push(\`--- Manual ${fmt(manualPct)}% ---\`);
+receiptLines.push(\`Company (${fmt(100 - manualPct)}%): ${fmt(sp.compShare)}\`);
+receiptLines.push(\`Driver (${fmt(manualPct)}%): ${fmt(sp.drvShare)}\`);
+receiptLines.push(\`Driver Payable: Rs. ${fmt(sp.drvPayable)}\`);
+}
+els.dayReceiptPreview.textContent = receiptLines.join('\\n');
+}
+
+function renderWeekly() {
+const drv = getActiveDriver();
+if (!drv) return;
+const wkStart = ui.selectedWeekStart;
+const wkEnd = addDaysISO(wkStart, 6);
+els.weeklyRangeLabel.textContent = \`Mon ${formatShortDate(wkStart)} – Sun ${formatShortDate(wkEnd)}\`;
+
+const weekShifts = db.shifts
+.filter((s) => s.driverId === drv.id && s.date >= wkStart && s.date <= wkEnd)
+.sort((a, b) => a.date.localeCompare(b.date));
+
+let tKm = 0, tGross = 0, tPetrol = 0, tMaint = 0, tChallan = 0, tRepair = 0;
+weekShifts.forEach((sh) => {
+tKm += num(sh.totalKm);
+tGross += num(sh.grossEarnings);
+tPetrol += num(sh.petrol);
+tMaint += num(sh.maint);
+tChallan += num(sh.challan);
+tRepair += num(sh.repair);
+});
+
+if (weekShifts.length === 0) {
+els.weeklyDaysTbody.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-400">No shifts recorded in this Monday–Sunday week.</td></tr>';
+} else {
+const rowsHtml = weekShifts.map((s) => \`
+<tr class="hover:bg-slate-50">
+<td class="py-2 pr-2 font-semibold text-slate-800">${formatShortDate(s.date)}</td>
+<td class="py-2 px-2 text-right">${fmt(s.totalKm)}</td>
+<td class="py-2 px-2 text-right font-semibold">${fmt(s.grossEarnings)}</td>
+<td class="py-2 px-2 text-right text-amber-700">${fmt(s.petrol)}</td>
+<td class="py-2 px-2 text-right text-sky-700 font-semibold">${fmt(s.maint)}</td>
+<td class="py-2 px-2 text-right text-rose-600">${fmt(s.challan)}</td>
+<td class="py-2 px-2 text-right text-amber-700">${fmt(s.repair)}</td>
+<td class="py-2 pl-2 text-right space-x-2 whitespace-nowrap">
+<button type="button" data-edit-shift="${s.id}" class="text-sky-700 hover:underline font-semibold">Edit</button>
+<button type="button" data-del-shift="${s.id}" class="text-rose-600 hover:underline font-semibold">Del</button>
+</td>
+</tr>
+\`).join('');
+const totalRow = \`
+<tr class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300">
+<td class="py-2 pr-2">Week Total</td>
+<td class="py-2 px-2 text-right">${fmt(tKm)}</td>
+<td class="py-2 px-2 text-right">${fmt(tGross)}</td>
+<td class="py-2 px-2 text-right text-amber-800">${fmt(tPetrol)}</td>
+<td class="py-2 px-2 text-right text-sky-800">${fmt(tMaint)}</td>
+<td class="py-2 px-2 text-right text-rose-700">${fmt(tChallan)}</td>
+<td class="py-2 px-2 text-right text-amber-800">${fmt(tRepair)}</td>
+<td class="py-2 pl-2 text-right"></td>
+</tr>
+\`;
+els.weeklyDaysTbody.innerHTML = rowsHtml + totalRow;
+}
+
+let gross = 0, petrol = 0, maint = 0, challan = 0, repair = 0;
+weekShifts.forEach((s) => {
+gross += num(s.grossEarnings);
+petrol += num(s.petrol);
+maint += num(s.maint);
+challan += num(s.challan);
+repair += num(s.repair);
+});
+const net = gross - petrol;
+
+const payKey = \`${drv.id}_${wkStart}\`;
+const savedPay = db.weeklyPayments[payKey] || { cash: 0, jazz: 0, mode: 'manual', manualPct: 50 };
+const mode = savedPay.mode === 'slab' ? 'slab' : 'manual';
+const manualPctVal = savedPay.manualPct !== undefined ? num(savedPay.manualPct) : 50;
+
+els.wkModeManual.checked = mode === 'manual';
+els.wkModeSlab.checked = mode === 'slab';
+els.wkManualPct.value = String(manualPctVal);
+
+const slabRes = getSlabPctForAmount(net);
+els.wkSlabAppliedBadge.textContent = \`${fmt(slabRes.pct)}%\`;
+
+const appliedPct = mode === 'slab' ? slabRes.pct : manualPctVal;
+const compPct = Math.max(0, 100 - appliedPct);
+const drvShare = net * (appliedPct / 100);
+const compShare = net - drvShare;
+const repair50 = repair * 0.5;
+const payable = drvShare - maint - challan - repair50;
+
+els.wkDaysCount.textContent = \`${weekShifts.length} Day${weekShifts.length === 1 ? '' : 's'}\`;
+els.wkGross.textContent = 'Rs. ' + fmt(gross);
+els.wkPetrol.textContent = 'Rs. ' + fmt(petrol);
+els.wkNet.textContent = 'Rs. ' + fmt(net);
+els.lblWkCompPct.textContent = \`Company Share (${fmt(compPct)}%)\`;
+els.lblWkDrvPct.textContent = \`Driver Share (${fmt(appliedPct)}%)\`;
+els.wkCompShare.textContent = 'Rs. ' + fmt(compShare);
+els.wkDrvShare.textContent = 'Rs. ' + fmt(drvShare);
+els.wkMaint.textContent = 'Rs. ' + fmt(maint);
+els.wkChallan.textContent = 'Rs. ' + fmt(challan);
+els.wkRepair50.textContent = 'Rs. ' + fmt(repair50);
+els.wkPayable.textContent = 'Rs. ' + fmt(payable);
+
+els.wkPayCash.value = savedPay.cash || '';
+els.wkPayJazz.value = savedPay.jazz || '';
+updateWeeklyPayTotals(payable);
+renderSlabs(mode === 'slab' ? slabRes.slabId : null);
+}
+
+function renderSlabs(activeSlabId) {
+const slabs = db.commissionSlabs || [];
+if (slabs.length === 0) {
+els.slabsTbody.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-slate-400">No slabs. Click + Add Row.</td></tr>';
+return;
+}
+els.slabsTbody.innerHTML = slabs.map((sl) => {
+const isMatch = activeSlabId && sl.id === activeSlabId;
+return \`
+<tr class="${isMatch ? 'bg-emerald-50' : ''}">
+<td class="py-1.5 pr-2">
+<input type="number" min="0" step="100" data-slab-id="${sl.id}" data-slab-field="min" value="${sl.min}" class="w-24 rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold tabular-nums" />
+</td>
+<td class="py-1.5 px-2">
+<input type="number" min="0" step="100" data-slab-id="${sl.id}" data-slab-field="max" value="${sl.max}" class="w-24 rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold tabular-nums" />
+</td>
+<td class="py-1.5 px-2">
+<div class="flex items-center gap-1">
+<input type="number" min="0" max="100" step="1" data-slab-id="${sl.id}" data-slab-field="pct" value="${sl.pct}" class="w-14 rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold tabular-nums" />
+<span class="text-slate-500 font-bold">%</span>
+${isMatch ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950">Active</span>' : ''}
+</div>
+</td>
+<td class="py-1.5 pl-2 text-right">
+<button type="button" data-del-slab="${sl.id}" class="text-rose-600 hover:underline font-semibold">Del</button>
+</td>
+</tr>
+\`;
+}).join('');
+}
+
+function updateWeeklyPayTotals(payableOverride) {
+const drv = getActiveDriver();
+if (!drv) return;
+let payable = payableOverride;
+if (payable === undefined) {
+const wkStart = ui.selectedWeekStart;
+const wkEnd = addDaysISO(wkStart, 6);
+const weekShifts = db.shifts.filter((s) => s.driverId === drv.id && s.date >= wkStart && s.date <= wkEnd);
+let gross = 0, petrol = 0, maint = 0, challan = 0, repair = 0;
+weekShifts.forEach((s) => {
+gross += num(s.grossEarnings);
+petrol += num(s.petrol);
+maint += num(s.maint);
+challan += num(s.challan);
+repair += num(s.repair);
+});
+const net = gross - petrol;
+const pctInfo = getWeekDriverPct(drv.id, wkStart, net);
+const drvShare = net * (pctInfo.pct / 100);
+payable = drvShare - maint - challan - (repair * 0.5);
+}
+const paid = num(els.wkPayCash.value) + num(els.wkPayJazz.value);
+const bal = payable - paid;
+els.wkTotalPaid.textContent = 'Rs. ' + fmt(paid);
+els.wkBalance.textContent = 'Rs. ' + fmt(bal);
+}
+
+function renderMonthlyYearly() {
+const drv = getActiveDriver();
+if (!drv) return;
+const year = ui.selectedYear;
+
+const yearShifts = db.shifts.filter((s) => s.driverId === drv.id && (s.date || '').startsWith(year));
+let yNet = 0, yComp50 = 0, yDrvPayable = 0, yPaid = 0;
+
+const rowsHtml = MONTHS.map((mName, idx) => {
+const mm = String(idx + 1).padStart(2, '0');
+const prefix = \`${year}-${mm}\`;
+const mShifts = yearShifts.filter((s) => s.date.startsWith(prefix));
+let net = 0, maint = 0, challan = 0, repair50 = 0;
+const byWeek = {};
+mShifts.forEach((s) => {
+const sNet = num(s.grossEarnings) - num(s.petrol);
+net += sNet;
+maint += num(s.maint);
+challan += num(s.challan);
+repair50 += (num(s.repair) * 0.5);
+const wk = getMondayISO(s.date);
+byWeek[wk] = (byWeek[wk] || 0) + sNet;
+});
+let drv50 = 0;
+Object.keys(byWeek).forEach((wk) => {
+const pctInfo = getWeekDriverPct(drv.id, wk, byWeek[wk]);
+drv50 += byWeek[wk] * (pctInfo.pct / 100);
+});
+const comp50 = net - drv50;
+const payable = drv50 - maint - challan - repair50;
+
+// Sum weekly payments whose Monday falls in this month
+let paidMonth = 0;
+Object.keys(db.weeklyPayments).forEach((k) => {
+if (k.startsWith(\`${drv.id}_${prefix}\`)) {
+paidMonth += num(db.weeklyPayments[k].cash) + num(db.weeklyPayments[k].jazz);
+}
+});
+
+yNet += net;
+yComp50 += comp50;
+yDrvPayable += payable;
+yPaid += paidMonth;
+
+return \`
+<tr class="${mShifts.length ? 'bg-white font-medium' : 'text-slate-400'}">
+<td class="py-2 pr-3 font-semibold text-slate-800">${mName}</td>
+<td class="py-2 px-2 text-right">${mShifts.length}</td>
+<td class="py-2 px-2 text-right">Rs. ${fmt(net)}</td>
+<td class="py-2 px-2 text-right text-emerald-700">Rs. ${fmt(comp50)}</td>
+<td class="py-2 px-2 text-right text-sky-700">Rs. ${fmt(drv50)}</td>
+<td class="py-2 px-2 text-right">${fmt(maint)}</td>
+<td class="py-2 px-2 text-right text-rose-600">${fmt(challan)}</td>
+<td class="py-2 px-2 text-right text-amber-700">${fmt(repair50)}</td>
+<td class="py-2 px-2 text-right font-bold text-slate-900">Rs. ${fmt(payable)}</td>
+<td class="py-2 pl-2 text-right text-sky-700">Rs. ${fmt(paidMonth)}</td>
+</tr>
+\`;
+}).join('');
+
+els.drvMonthlyTbody.innerHTML = rowsHtml;
+els.drvYearlyKpis.innerHTML = \`
+<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+<div class="text-xs text-slate-500">Yearly Net Income</div>
+<div class="text-lg font-extrabold text-slate-900 tabular-nums mt-1">Rs. ${fmt(yNet)}</div>
+</div>
+<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+<div class="text-xs text-slate-500">Company 50% (${year})</div>
+<div class="text-lg font-extrabold text-emerald-700 tabular-nums mt-1">Rs. ${fmt(yComp50)}</div>
+</div>
+<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+<div class="text-xs text-slate-500">Driver Net Payable</div>
+<div class="text-lg font-extrabold text-sky-700 tabular-nums mt-1">Rs. ${fmt(yDrvPayable)}</div>
+</div>
+<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+<div class="text-xs text-slate-500">Total Paid (Cash+JC)</div>
+<div class="text-lg font-extrabold text-slate-900 tabular-nums mt-1">Rs. ${fmt(yPaid)}</div>
+</div>
+\`;
+}
+
+function renderCompanyLedger() {
+const yr = ui.ledgerYear;
+const mo = ui.ledgerMonth;
+const prefix = mo === 'all' ? \`${yr}-\` : \`${yr}-${mo}\`;
+
+const filteredShifts = db.shifts.filter((s) => (s.date || '').startsWith(prefix));
+const filteredExpenses = db.companyExpenses.filter((e) => (e.date || '').startsWith(prefix));
+
+let comp50 = 0, maint = 0, repair50 = 0;
+const autoRepairRows = [];
+const drvWeekNets = {};
+filteredShifts.forEach((s) => {
+const sNet = num(s.grossEarnings) - num(s.petrol);
+const wkKey = \`${s.driverId}__${getMondayISO(s.date)}\`;
+drvWeekNets[wkKey] = (drvWeekNets[wkKey] || 0) + sNet;
+maint += num(s.maint);
+const r50 = num(s.repair) * 0.5;
+repair50 += r50;
+if (r50 > 0) {
+autoRepairRows.push({
+id: null,
+date: s.date,
+category: 'Repair (50% Share)',
+vehicle: s.vehicle,
+note: s.note || 'Daily shift 50% repair',
+amount: r50,
+isAuto: true
+});
+}
+});
+Object.keys(drvWeekNets).forEach((wkKey) => {
+const [dId, wkStart] = wkKey.split('__');
+const wkNet = drvWeekNets[wkKey];
+const pctInfo = getWeekDriverPct(dId, wkStart, wkNet);
+comp50 += wkNet * ((100 - pctInfo.pct) / 100);
+});
+
+let otherExp = 0;
+filteredExpenses.forEach((e) => {
+otherExp += num(e.amount);
+});
+
+const netProfit = comp50 + maint - repair50 - otherExp;
+
+els.ldgComp50.textContent = 'Rs. ' + fmt(comp50);
+els.ldgMaint.textContent = 'Rs. ' + fmt(maint);
+els.ldgRepair50.textContent = 'Rs. ' + fmt(repair50);
+els.ldgOtherExp.textContent = 'Rs. ' + fmt(otherExp);
+els.ldgNetProfit.textContent = 'Rs. ' + fmt(netProfit);
+
+const allRows = [...filteredExpenses.map((e) => ({ ...e, isAuto: false })), ...autoRepairRows]
+.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+if (allRows.length === 0) {
+els.ledgerTbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">No company expenses in this period.</td></tr>';
+} else {
+els.ledgerTbody.innerHTML = allRows.map((r) => \`
+<tr class="hover:bg-slate-50">
+<td class="py-2 pr-2 font-medium text-slate-700">${formatShortDate(r.date)}</td>
+<td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${r.isAuto ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-700'}">${r.category}</span></td>
+<td class="py-2 px-2 text-slate-600">${r.vehicle || '-'}</td>
+<td class="py-2 px-2 text-slate-600">${r.note || '-'}</td>
+<td class="py-2 px-2 text-right font-bold text-rose-700">Rs. ${fmt(r.amount)}</td>
+<td class="py-2 pl-2 text-right">
+${r.isAuto ? '<span class="text-[11px] text-slate-400">Auto</span>' : \`<button type="button" data-del-exp="${r.id}" class="text-rose-600 hover:underline font-semibold">Del</button>\`}
+</td>
+</tr>
+\`).join('');
+}
+}
+
+function populateYearSelects() {
+const years = ['2025', '2026', '2027'];
+const html = years.map((y) => \`<option value="${y}">${y}</option>\`).join('');
+els.drvYearSelect.innerHTML = html;
+els.ledgerYearSelect.innerHTML = html;
+els.drvYearSelect.value = ui.selectedYear;
+els.ledgerYearSelect.value = ui.ledgerYear;
+}
+
+// =========================================================================
+// 8. FORM ACTIONS & EVENT LISTENERS
+// =========================================================================
+function setShiftType(type) {
+ui.shiftType = type;
+els.btnShiftDay.className = type === 'day shift'
+? 'px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs'
+: 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600';
+els.btnShiftNight.className = type === 'night shift'
+? 'px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white shadow-xs'
+: 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600';
+recalculateDaily();
+}
+
+function loadSampleForm() {
+const drv = getActiveDriver();
+els.date.value = '2026-12-06';
+els.vehicle.value = drv ? drv.vehicle : '721';
+setShiftType('day shift');
+els.timeOut.value = '10:00';
+els.timeIn.value = '12:00';
+els.meterOut.value = '96031';
+els.meterIn.value = '96348';
+els.abKm.value = '';
+ui.abSign = 1;
+els.btnAbSign.textContent = '+ Add';
+els.yango.value = '';
+els.bonus.value = '0';
+els.indrive.value = '11596';
+els.privateAmt.value = '';
+els.petrol.value = '4400';
+els.challan.value = '0';
+els.repair.value = '0';
+els.maintDay.value = drv && drv.maintRate !== undefined ? String(drv.maintRate) : '';
+els.note.value = '';
+recalculateDaily();
+}
+
+function clearDailyForm() {
+ui.editingShiftId = null;
+const drv = getActiveDriver();
+els.date.value = toISODate(new Date());
+els.vehicle.value = drv ? drv.vehicle : '';
+setShiftType('day shift');
+els.timeOut.value = '';
+els.timeIn.value = '';
+els.meterOut.value = '';
+els.meterIn.value = '';
+els.abKm.value = '';
+els.yango.value = '';
+els.bonus.value = '';
+els.indrive.value = '';
+els.privateAmt.value = '';
+els.petrol.value = '';
+els.challan.value = '';
+els.repair.value = '';
+els.maintDay.value = drv && drv.maintRate !== undefined ? String(drv.maintRate) : '';
+els.note.value = '';
+recalculateDaily();
+}
+
+// Main Nav
+els.navDrivers.addEventListener('click', () => { ui.mainTab = 'drivers'; renderMainTabs(); populateVehicleDropdowns(); });
+els.navVehicles.addEventListener('click', () => { ui.mainTab = 'vehicles'; renderMainTabs(); renderVehicles(); });
+els.navLedger.addEventListener('click', () => { ui.mainTab = 'ledger'; renderMainTabs(); renderLedgerSubTabs(); populateVehicleDropdowns(); renderCompanyLedger(); renderOilTracker(); });
+els.navBackup.addEventListener('click', () => { ui.mainTab = 'backup'; renderMainTabs(); });
+
+// Vehicles Management
+document.getElementById('btn-add-vehicle').addEventListener('click', () => {
+const number = document.getElementById('veh-number').value.trim();
+if (!number) {
+showToast('Please enter Vehicle No.');
+return;
+}
+if ((db.vehicles || []).some((v) => v.number.toLowerCase() === number.toLowerCase())) {
+showToast('Vehicle already exists!');
+return;
+}
+db.vehicles.push({
+id: 'veh_' + Date.now(),
+number,
+model: document.getElementById('veh-model').value.trim(),
+note: document.getElementById('veh-note').value.trim()
+});
+document.getElementById('veh-number').value = '';
+document.getElementById('veh-model').value = '';
+document.getElementById('veh-note').value = '';
+saveDB();
+renderVehicles();
+populateVehicleDropdowns();
+showToast(\`Vehicle #${number} added!\`);
+});
+
+document.getElementById('vehicles-list').addEventListener('click', (e) => {
+const btn = e.target.closest('button[data-del-veh]');
+if (!btn) return;
+const id = btn.getAttribute('data-del-veh');
+db.vehicles = db.vehicles.filter((v) => v.id !== id);
+saveDB();
+renderVehicles();
+populateVehicleDropdowns();
+showToast('Vehicle removed');
+});
+
+// Subtabs
+els.subtabDaily.addEventListener('click', () => { ui.driverSubTab = 'daily'; renderSubTabs(); });
+els.subtabWeekly.addEventListener('click', () => { ui.driverSubTab = 'weekly'; renderSubTabs(); renderWeekly(); });
+els.subtabMonthly.addEventListener('click', () => { ui.driverSubTab = 'monthly'; renderSubTabs(); renderMonthlyYearly(); });
+
+// Driver Folders Click + Long-Press to Delete
+let longPressTimer = null;
+let longPressFired = false;
+let pendingDeleteDriverId = null;
+
+function openDeleteModalForDriver(drvId) {
+const drv = db.drivers.find((d) => d.id === drvId);
+if (!drv) return;
+pendingDeleteDriverId = drvId;
+document.getElementById('delete-driver-msg').textContent =
+\`Kya aap "${drv.name}" ka folder aur is ke saare daily shifts / weekly hisab delete karna chahtay hain?\`;
+document.getElementById('delete-driver-modal').classList.remove('hidden');
+}
+
+els.driverFoldersGrid.addEventListener('pointerdown', (e) => {
+const card = e.target.closest('[data-driver-id]');
+if (!card) return;
+const drvId = card.getAttribute('data-driver-id');
+longPressFired = false;
+if (longPressTimer) clearTimeout(longPressTimer);
+longPressTimer = setTimeout(() => {
+longPressFired = true;
+openDeleteModalForDriver(drvId);
+}, 600);
+});
+
+['pointerup', 'pointerleave', 'pointercancel'].forEach((evt) => {
+els.driverFoldersGrid.addEventListener(evt, () => {
+if (longPressTimer) {
+clearTimeout(longPressTimer);
+longPressTimer = null;
+}
+});
+});
+
+els.driverFoldersGrid.addEventListener('contextmenu', (e) => {
+const card = e.target.closest('[data-driver-id]');
+if (!card) return;
+e.preventDefault();
+openDeleteModalForDriver(card.getAttribute('data-driver-id'));
+});
+
+els.driverFoldersGrid.addEventListener('click', (e) => {
+if (longPressFired) {
+longPressFired = false;
+return;
+}
+const card = e.target.closest('[data-driver-id]');
+if (!card) return;
+ui.activeDriverId = card.getAttribute('data-driver-id');
+const drv = getActiveDriver();
+if (drv) {
+els.vehicle.value = drv.vehicle || '';
+els.maintDay.value = drv.maintRate !== undefined ? String(drv.maintRate) : '';
+}
+renderDriverFolders();
+recalculateDaily();
+if (ui.driverSubTab === 'weekly') renderWeekly();
+if (ui.driverSubTab === 'monthly') renderMonthlyYearly();
+});
+
+// Add Driver Modal
+document.getElementById('btn-open-add-driver').addEventListener('click', () => {
+populateVehicleDropdowns();
+els.drvName.value = '';
+if (db.vehicles && db.vehicles[0]) els.drvVehicle.value = db.vehicles[0].number;
+els.drvMaint.value = '';
+els.drvPhone.value = '';
+els.driverModal.classList.remove('hidden');
+});
+document.getElementById('btn-close-driver-modal').addEventListener('click', () => els.driverModal.classList.add('hidden'));
+document.getElementById('btn-cancel-driver').addEventListener('click', () => els.driverModal.classList.add('hidden'));
+document.getElementById('btn-save-driver').addEventListener('click', () => {
+const name = els.drvName.value.trim();
+if (!name) {
+showToast('Please enter Driver Name');
+return;
+}
+const newDrv = {
+id: 'drv_' + Date.now(),
+name,
+vehicle: els.drvVehicle.value.trim(),
+maintRate: num(els.drvMaint.value),
+phone: els.drvPhone.value.trim()
+};
+db.drivers.push(newDrv);
+ui.activeDriverId = newDrv.id;
+saveDB();
+els.driverModal.classList.add('hidden');
+renderDriverFolders();
+clearDailyForm();
+showToast('Driver folder created!');
+});
+
+// Delete Driver Modal
+const deleteModal = document.getElementById('delete-driver-modal');
+document.getElementById('btn-close-delete-modal').addEventListener('click', () => {
+pendingDeleteDriverId = null;
+deleteModal.classList.add('hidden');
+});
+document.getElementById('btn-cancel-delete-driver').addEventListener('click', () => {
+pendingDeleteDriverId = null;
+deleteModal.classList.add('hidden');
+});
+document.getElementById('btn-confirm-delete-driver').addEventListener('click', () => {
+const delId = pendingDeleteDriverId;
+const drv = db.drivers.find((d) => d.id === delId);
+if (!drv) return;
+pendingDeleteDriverId = null;
+db.drivers = db.drivers.filter((d) => d.id !== delId);
+db.shifts = db.shifts.filter((sh) => sh.driverId !== delId);
+Object.keys(db.weeklyPayments).forEach((k) => {
+if (k.startsWith(delId + '_')) delete db.weeklyPayments[k];
+});
+ui.activeDriverId = db.drivers[0] ? db.drivers[0].id : null;
+saveDB();
+deleteModal.classList.add('hidden');
+renderDriverFolders();
+if (ui.activeDriverId) {
+clearDailyForm();
+if (ui.driverSubTab === 'weekly') renderWeekly();
+if (ui.driverSubTab === 'monthly') renderMonthlyYearly();
+}
+renderCompanyLedger();
+showToast(\`Driver "${drv.name}" deleted!\`);
+});
+
+// Daily Form Listeners
+document.getElementById('btn-load-sample').addEventListener('click', () => { loadSampleForm(); showToast('6 Dec sample loaded'); });
+document.getElementById('btn-clear-form').addEventListener('click', () => { clearDailyForm(); showToast('Cleared for new day'); });
+els.btnShiftDay.addEventListener('click', () => setShiftType('day shift'));
+els.btnShiftNight.addEventListener('click', () => setShiftType('night shift'));
+els.btnAbSign.addEventListener('click', () => {
+ui.abSign *= -1;
+els.btnAbSign.textContent = ui.abSign > 0 ? '+ Add' : '− Sub';
+recalculateDaily();
+});
+
+[
+els.date, els.vehicle, els.timeOut, els.timeIn,
+els.meterOut, els.meterIn, els.abKm,
+els.yango, els.bonus, els.indrive, els.privateAmt,
+els.petrol, els.challan, els.repair, els.maintDay, els.note, els.dailyPct
+].forEach((inp) => { inp.addEventListener('input', recalculateDaily); inp.addEventListener('change', recalculateDaily); });
+
+document.getElementById('btn-save-day').addEventListener('click', () => {
+const drv = getActiveDriver();
+if (!drv) return;
+const d = readDailyForm();
+if (ui.editingShiftId) {
+const idx = db.shifts.findIndex((x) => x.id === ui.editingShiftId);
+if (idx !== -1) {
+db.shifts[idx] = { ...db.shifts[idx], driverId: drv.id, ...d, netIncome: d.grossEarnings - d.petrol };
+}
+ui.editingShiftId = null;
+} else {
+db.shifts.push({
+id: 'sh_' + Date.now(),
+driverId: drv.id,
+...d,
+netIncome: d.grossEarnings - d.petrol
+});
+}
+ui.selectedWeekStart = getMondayISO(d.date);
+saveDB();
+renderDriverFolders();
+renderFrontOilAlert();
+showToast(\`Saved to ${drv.name}'s folder!\`);
+});
+
+document.getElementById('btn-copy-day-receipt').addEventListener('click', () => {
+copyText(els.dayReceiptPreview.textContent);
+});
+
+// Weekly Listeners
+document.getElementById('btn-prev-week').addEventListener('click', () => {
+ui.selectedWeekStart = addDaysISO(ui.selectedWeekStart, -7);
+renderWeekly();
+});
+document.getElementById('btn-next-week').addEventListener('click', () => {
+ui.selectedWeekStart = addDaysISO(ui.selectedWeekStart, 7);
+renderWeekly();
+});
+els.weeklyDaysTbody.addEventListener('click', (e) => {
+const editBtn = e.target.closest('button[data-edit-shift]');
+if (editBtn) {
+const id = editBtn.getAttribute('data-edit-shift');
+const sh = db.shifts.find((x) => x.id === id);
+if (!sh) return;
+ui.editingShiftId = sh.id;
+els.date.value = sh.date || '';
+els.vehicle.value = sh.vehicle || '';
+setShiftType(sh.shiftType || 'day shift');
+els.timeOut.value = sh.timeOut || '';
+els.timeIn.value = sh.timeIn || '';
+els.meterOut.value = sh.meterOut || '';
+els.meterIn.value = sh.meterIn || '';
+els.abKm.value = sh.abKm || '';
+ui.abSign = sh.abSign || 1;
+els.btnAbSign.textContent = ui.abSign > 0 ? '+ Add' : '− Sub';
+els.yango.value = sh.yango || '';
+els.bonus.value = sh.bonus || '';
+els.indrive.value = sh.indrive || '';
+els.privateAmt.value = sh.privateAmt || '';
+els.petrol.value = sh.petrol || '';
+els.challan.value = sh.challan || '';
+els.repair.value = sh.repair || '';
+els.maintDay.value = sh.maint !== undefined ? String(sh.maint) : '0';
+els.note.value = sh.note || '';
+ui.driverSubTab = 'daily';
+renderSubTabs();
+recalculateDaily();
+showToast('Shift loaded for editing');
+return;
+}
+const btn = e.target.closest('button[data-del-shift]');
+if (!btn) return;
+const id = btn.getAttribute('data-del-shift');
+db.shifts = db.shifts.filter((s) => s.id !== id);
+saveDB();
+renderDriverFolders();
+renderWeekly();
+showToast('Shift deleted');
+});
+els.wkPayCash.addEventListener('input', () => updateWeeklyPayTotals());
+els.wkPayJazz.addEventListener('input', () => updateWeeklyPayTotals());
+function saveWeeklyModeState() {
+const drv = getActiveDriver();
+if (!drv) return;
+const key = \`${drv.id}_${ui.selectedWeekStart}\`;
+const prev = db.weeklyPayments[key] || {};
+db.weeklyPayments[key] = {
+cash: num(els.wkPayCash.value),
+jazz: num(els.wkPayJazz.value),
+mode: els.wkModeSlab.checked ? 'slab' : 'manual',
+manualPct: els.wkManualPct.value !== '' ? num(els.wkManualPct.value) : (prev.manualPct !== undefined ? prev.manualPct : 50)
+};
+saveDB();
+renderWeekly();
+}
+
+els.wkModeManual.addEventListener('change', saveWeeklyModeState);
+els.wkModeSlab.addEventListener('change', saveWeeklyModeState);
+els.wkManualPct.addEventListener('input', () => {
+els.wkModeManual.checked = true;
+saveWeeklyModeState();
+});
+
+document.getElementById('btn-add-slab').addEventListener('click', () => {
+const lastMax = db.commissionSlabs.length ? num(db.commissionSlabs[db.commissionSlabs.length - 1].max) : 0;
+db.commissionSlabs.push({
+id: 'sl_' + Date.now(),
+min: lastMax + 1,
+max: lastMax + 20000,
+pct: 50
+});
+saveDB();
+renderWeekly();
+showToast('Slab row added!');
+});
+
+els.slabsTbody.addEventListener('input', (e) => {
+const inp = e.target.closest('input[data-slab-id]');
+if (!inp) return;
+const id = inp.getAttribute('data-slab-id');
+const field = inp.getAttribute('data-slab-field');
+const sl = db.commissionSlabs.find((x) => x.id === id);
+if (sl) {
+sl[field] = num(inp.value);
+saveDB();
+renderWeekly();
+}
+});
+
+els.slabsTbody.addEventListener('click', (e) => {
+const btn = e.target.closest('button[data-del-slab]');
+if (!btn) return;
+const id = btn.getAttribute('data-del-slab');
+db.commissionSlabs = db.commissionSlabs.filter((x) => x.id !== id);
+saveDB();
+renderWeekly();
+});
+
+document.getElementById('btn-save-wk-pay').addEventListener('click', () => {
+saveWeeklyModeState();
+showToast('Weekly payment & % saved!');
+});
+document.getElementById('btn-copy-wk-receipt').addEventListener('click', () => {
+const drv = getActiveDriver();
+const text = [
+\`Weekly Hisab: ${drv ? drv.name : '-'}\`,
+\`Week: ${els.weeklyRangeLabel.textContent}\`,
+\`Gross: ${els.wkGross.textContent} | Petrol: ${els.wkPetrol.textContent}\`,
+\`Total Weekly Income: ${els.wkNet.textContent}\`,
+\`${els.lblWkCompPct.textContent}: ${els.wkCompShare.textContent}\`,
+\`${els.lblWkDrvPct.textContent}: ${els.wkDrvShare.textContent}\`,
+\`Maint: -${els.wkMaint.textContent}\`,
+\`Challan: -${els.wkChallan.textContent}\`,
+\`Repair (50%): -${els.wkRepair50.textContent}\`,
+\`Driver Payable: ${els.wkPayable.textContent}\`,
+\`Paid Cash: Rs. ${fmt(num(els.wkPayCash.value))} | JazzCash: Rs. ${fmt(num(els.wkPayJazz.value))}\`,
+\`Balance: ${els.wkBalance.textContent}\`
+].join('\\n');
+copyText(text);
+});
+
+// Monthly/Yearly Listeners
+els.drvYearSelect.addEventListener('change', () => {
+ui.selectedYear = els.drvYearSelect.value;
+renderMonthlyYearly();
+});
+
+// Company Ledger Listeners
+els.ledgerMonthSelect.addEventListener('change', () => {
+ui.ledgerMonth = els.ledgerMonthSelect.value;
+renderCompanyLedger();
+});
+els.ledgerYearSelect.addEventListener('change', () => {
+ui.ledgerYear = els.ledgerYearSelect.value;
+renderCompanyLedger();
+});
+document.getElementById('btn-add-expense').addEventListener('click', () => {
+const amt = num(els.expAmt.value);
+if (amt <= 0) {
+showToast('Enter valid expense amount');
+return;
+}
+db.companyExpenses.push({
+id: 'exp_' + Date.now(),
+date: els.expDate.value || toISODate(new Date()),
+category: els.expCat.value,
+vehicle: els.expVeh.value.trim(),
+note: els.expNote.value.trim(),
+amount: amt
+});
+els.expAmt.value = '';
+els.expNote.value = '';
+saveDB();
+renderCompanyLedger();
+showToast('Company expense added!');
+});
+els.ledgerTbody.addEventListener('click', (e) => {
+const btn = e.target.closest('button[data-del-exp]');
+if (!btn) return;
+const id = btn.getAttribute('data-del-exp');
+db.companyExpenses = db.companyExpenses.filter((x) => x.id !== id);
+saveDB();
+renderCompanyLedger();
+showToast('Expense deleted');
+});
+
+// Backup & Restore
+document.getElementById('btn-share-backup').addEventListener('click', async () => {
+const fileName = \`godrive_hisab_backup_${toISODate(new Date())}.json\`;
+const jsonStr = JSON.stringify(db, null, 2);
+const file = new File([jsonStr], fileName, { type: 'application/json' });
+if (navigator.canShare && navigator.canShare({ files: [file] })) {
+try {
+await navigator.share({
+title: 'GoDrive Hisab Backup',
+text: 'GoDrive Fleet & Driver Hisab JSON Backup',
+files: [file]
+});
+showToast('Backup shared!');
+return;
+} catch (err) {
+if (err && err.name === 'AbortError') return;
+}
+}
+// Fallback to direct download if Web Share is unavailable
+const blob = new Blob([jsonStr], { type: 'application/json' });
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url;
+a.download = fileName;
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+URL.revokeObjectURL(url);
+showToast('Backup downloaded — upload it to Google Drive!');
+});
+
+document.getElementById('btn-export-json').addEventListener('click', () => {
+const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url;
+a.download = \`godrive_hisab_backup_${toISODate(new Date())}.json\`;
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+URL.revokeObjectURL(url);
+showToast('Backup downloaded!');
+});
+document.getElementById('input-import-json').addEventListener('change', (e) => {
+const file = e.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = (ev) => {
+try {
+const imported = JSON.parse(ev.target.result);
+if (imported && Array.isArray(imported.drivers)) {
+db = imported;
+saveDB();
+ui.activeDriverId = db.drivers[0] ? db.drivers[0].id : null;
+renderDriverFolders();
+recalculateDaily();
+renderCompanyLedger();
+showToast('Backup restored!');
+} else {
+showToast('Invalid backup file');
+}
+} catch (err) {
+showToast('Could not read backup file');
+}
+};
+reader.readAsText(file);
+});
+document.getElementById('btn-reset-all').addEventListener('click', () => {
+db = createSeedData();
+ui.activeDriverId = db.drivers[0].id;
+saveDB();
+renderDriverFolders();
+loadSampleForm();
+renderCompanyLedger();
+showToast('Reset to 6 Dec sample data');
+});
+
+// =========================================================================
+// 9. INIT
+// =========================================================================
+loadDB();
+populateYearSelects();
+populateVehicleDropdowns();
+ui.activeDriverId = db.drivers[0] ? db.drivers[0].id : null;
+els.expDate.value = '2026-12-06';
+renderMainTabs();
+renderDriverFolders();
+renderSubTabs();
+loadSampleForm();
+renderVehicles();
+renderCompanyLedger();
+renderLedgerSubTabs();
+renderOilTracker();
+renderFrontOilAlert();
+
+// Oil Change Tab & Alert Listeners
+document.getElementById('subtab-ledger-exp').addEventListener('click', () => { ui.ledgerSubTab = 'exp'; renderLedgerSubTabs(); });
+document.getElementById('subtab-ledger-oil').addEventListener('click', () => { ui.ledgerSubTab = 'oil'; renderLedgerSubTabs(); renderOilTracker(); });
+document.getElementById('btn-go-oil-tracker').addEventListener('click', () => {
+ui.mainTab = 'ledger';
+ui.ledgerSubTab = 'oil';
+renderMainTabs();
+renderLedgerSubTabs();
+renderOilTracker();
+});
+document.getElementById('oil-veh-select').addEventListener('change', () => {
+const veh = document.getElementById('oil-veh-select').value;
+const st = getVehicleOilStatus(veh);
+document.getElementById('oil-start-reading').value = st.startReading ? String(st.startReading) : '';
+document.getElementById('oil-interval-km').value = String(st.intervalKm);
+});
+document.getElementById('btn-save-oil-limit').addEventListener('click', () => {
+const veh = document.getElementById('oil-veh-select').value;
+const interval = num(document.getElementById('oil-interval-km').value) || 500;
+const startVal = document.getElementById('oil-start-reading').value;
+if (!veh) return;
+const st = getVehicleOilStatus(veh);
+db.oilChanges[veh] = {
+intervalKm: interval,
+startReading: startVal !== '' ? num(startVal) : st.startReading,
+lastDate: st.lastDate !== '-' ? st.lastDate : toISODate(new Date())
+};
+saveDB();
+renderOilTracker();
+recalculateDaily();
+showToast(\`Vehicle #${veh} oil settings saved!\`);
+});
+document.getElementById('oil-vehicles-list').addEventListener('click', (e) => {
+const btn = e.target.closest('button[data-reset-oil]');
+if (!btn) return;
+const veh = btn.getAttribute('data-reset-oil');
+const st = getVehicleOilStatus(veh);
+db.oilChanges[veh] = {
+intervalKm: st.intervalKm,
+startReading: st.endReading,
+lastDate: toISODate(new Date())
+};
+saveDB();
+renderOilTracker();
+recalculateDaily();
+showToast(\`Vehicle #${veh} oil changed at ${fmt(st.endReading)}! Remaining: ${fmt(st.intervalKm)} km.\`);
+});
+})();
+</script>
+</body>
+</html>

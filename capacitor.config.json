@@ -1,0 +1,8 @@
+{
+  "appId": "com.godrive.fleethisab",
+  "appName": "GoDrive Hisab",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
